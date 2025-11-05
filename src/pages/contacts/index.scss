@@ -1,0 +1,62 @@
+@use "../../styles/variables" as v;
+
+.index-container {
+  min-height: 100vh;
+  
+  padding-top: 55px;
+  
+  // 核心：让所有内容居中
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  justify-content: flex-start;
+  
+  background: v.$color-bg-page;
+  font-size: v.$font-size-base; 
+  
+  // 关键：统一设置页面元素间的垂直间距
+  gap: v.$spacing-m; // 使用中号间距分隔卡片、按钮等元素
+}
+
+.form-description {
+  width: 95vw;
+  font-size: 30px;
+  line-height: 1.5;
+  color: #242424;
+  margin-bottom: 20px;
+}
+
+// 容器：用于包裹卡片列表，让它们对齐
+.form-item-list {
+  width:95vw;
+  display: flex;
+  flex-direction: column;
+  gap: 30px; // 【卡片之间】的间距
+}
+
+// 按钮组样式
+.add-button {
+  width: 100%; 
+  height: 150px;
+  /* 让行高等于高度，文字会自动垂直居中 */
+  line-height: 150px;
+  text-align: center;
+  border-radius: 10px;
+  color:#595959;
+  background-color: #d8d8d8;
+  font-size: 30px;
+  opacity: 70%;
+}
+.submit-button {
+  width: 90vw; 
+  height: 120px;
+  /* 让行高等于高度，文字会自动垂直居中 */
+  line-height: 120px;
+  text-align: center;
+  border-radius: 20px;
+  background-color: v.$color-brand-primary;
+  color: white;
+  font-size: 36px;
+  font-weight: bold;
+  margin-bottom: 150px;
+}

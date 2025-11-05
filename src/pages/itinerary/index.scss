@@ -1,0 +1,17 @@
+/* * 这是“行程报备”页面的主容器。
+ * 我们假设你已在 app.scss 中设置了全局页面背景色。
+*/
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  
+  // 页面左右留白，让按钮和卡片不要贴边
+  padding: 16px;
+  box-sizing: border-box; 
+}
+
+// 为测试按钮添加一点向上的间距
+.test-button {
+  margin-top: 16px;
+}

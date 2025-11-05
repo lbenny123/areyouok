@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 5057154 */
+  src: url('iconfont.woff2?t=1762346038477') format('woff2'),
+       url('iconfont.woff?t=1762346038477') format('woff'),
+       url('iconfont.ttf?t=1762346038477') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-wenhaotishi:before {
+  content: "\e610";
+}
+
+.icon-shanchu:before {
+  content: "\e685";
+}
+

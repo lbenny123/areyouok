@@ -1,0 +1,157 @@
+@use '../../styles/variables'as v;
+/* 1. 遮罩层 (默认隐藏) */
+.form-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(250, 250, 250, 0.7);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  
+  // &.open 状态 (当 isOpen=true 时)
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    
+    // 触发内容区动画
+    .form-content {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 2. 内容区 (默认在屏幕外) */
+.form-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-height: 90vh; // 最高占屏幕90%
+  background-color: #FFFFFF;
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #000000;
+  padding: 40px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  padding-bottom: 150px;
+  box-sizing: border-box;
+  
+
+}
+
+/* 3. 表单组 */
+.form-group {
+  margin-bottom: 50px;
+  display: flex;
+  flex-direction: column;
+  font-size: 30px;
+  margin-left: 20px;
+  margin-right: 20px;
+  
+  .form-label {
+    display: block;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .form-input, .form-textarea, .picker-item-single {
+    width: 100%;
+    height:80px;
+    box-sizing: border-box;
+    border: 2px solid #000000; // 边框
+    padding: 8px;
+    font-size: 30px;
+    background: #FFFFFF; // 白色背景
+  }
+  
+  .form-textarea {
+    min-height: 200px;
+  }
+  
+ // 错误状态
+  &.error {
+    .form-input, .form-textarea, .picker-item-single {
+      // 1. 边框变红 (你原来的代码)
+      border: 2px solid #fd494c !important;
+      // 2. 播放我们下面定义的 "shake" 动画
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+  }
+  
+  .error-text {
+    font-size: 25px;
+    color: #e31a1e;
+    margin-top: 4px;
+  }
+}
+
+/* 4. 定义 "shake" 动画 */
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+
+/* 4. 行程名称的“头部” (标签 + 图标) */
+.form-label-header {
+  display: flex;
+  justify-content: space-between; // 两端对齐
+  align-items: center;
+  margin-left: 20px;
+   margin-bottom: 5px;
+  .delete-icon-wrapper, .info-icon-wrapper {
+    padding: 5px; // 保持较大的点击区域
+    cursor: pointer;
+    margin-bottom: 5px;
+    margin-right: 0;
+  }
+
+  // 统一设置所有 Iconfont 的样式
+  .iconfont {
+    font-size: 45px; // 增大图标尺寸
+    
+    // 确保图标本身也应用了 font-family
+    font-family: "iconfont" !important; 
+  }
+
+  // 针对删除图标设置颜色
+  .icon-shanchu {
+    color: #c73434; // 红色
+  }
+
+  // 针对提示图标设置颜色
+  .icon-info {
+    color: #242424; // 灰色
+  }
+}
+
+/* 5. 归来时间 (模拟输入框) */
+.picker-item-single {
+  // 提示文字样式
+  display: flex;         // 启用 Flex 布局
+  align-items: center; // 自动让内容垂直居中
+  &.placeholder {
+    color: #BBBBBB; // 占位符颜色
+  }
+}
+
+/* 6. 提交按钮 */
+.save-button {
+  background-color: #007AFF; // 你的主题色
+  height:100px;
+  line-height:100px;
+  color: #FFFFFF;
+  border-radius: 20px;
+  margin-top: 16px;
+}

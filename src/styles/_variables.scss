@@ -1,0 +1,29 @@
+// src/styles/_variables.scss
+// 这是你的“设计规范”文件 (Design Tokens)
+// 你所有的“魔法数字”都应该在这里统一定义
+
+// --- 1. 颜色 (Colors) ---
+$color-brand-primary: #007AFF; // 品牌主色 (按钮, 链接)
+$color-bg-page: #edededf8; // 页面背景色
+$color-bg-card: #e1e1e1f7; // 卡片背景色
+$color-text-primary: #222; // 主要文字 (标题)
+$color-text-secondary: #333; // 次要文字 (标签)
+$color-text-placeholder: #888; // 占位符 (分割线)
+$color-text-disabled: #8a8a8a; // 禁用文字 (倒计时)
+
+// --- 2. 字体大小 (Typography) ---
+$font-size-base: 30px; // 基础字体 (容器)
+
+// --- 3. 布局 (Layout & Spacing) ---
+// 你可以根据“大中小”来定义间距，这里我先用你已有的
+$layout-page-padding-top: 100px;
+$layout-main-width: 90vw;
+
+$spacing-s: 20px;   // Small (小号): 用于元素内部、表单项内等
+$spacing-m: 60px;   // Medium (中号): 用于表单内、小卡片之间等
+$spacing-l: 100px;  // Large (大号): 用于按钮组、卡片组等
+$spacing-xl: 150px;  // Extra Large (超大号): 用于页面大块(Section)之间
+
+// --- 4. 组件 (Components) ---
+$component-card-radius: 16px; // 表单项圆角
+$component-button-radius: 20px; // 按钮圆角

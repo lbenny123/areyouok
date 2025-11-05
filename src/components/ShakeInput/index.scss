@@ -1,0 +1,29 @@
+/* src/components/ShakeInput/index.scss */
+
+/* 输入框的基础样式 */
+.shake-input {
+  height: 100%; /* 让输入框撑满父容器高度 */
+  width: 100%;
+  border: 2px solid black;
+  border-radius: 4px;
+
+}
+
+/* 错误样式 */
+
+.input-error {
+  border: 2px solid red;
+  border-radius: 4px;
+}
+
+/* 3. 关键：晃动动画 (和之前一样) */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+  20%, 40%, 60%, 80% { transform: translateX(8px); }
+}
+
+/* 4. 关键：应用动画 */
+.shake-animation {
+  animation: shake 0.5s ease-in-out;
+}

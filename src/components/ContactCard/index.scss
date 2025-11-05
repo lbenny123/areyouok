@@ -1,0 +1,80 @@
+// src/components/ContactCard/index.scss
+@use "../../styles/variables" as v;
+
+// 卡片的“白色背景框”
+.contact-card {
+  width: 100%; 
+  display: flex;            
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+  
+  // --- 1. 使用“暖色白” (更亲切) ---
+  background: #fbfbf9; 
+  
+  // --- 2. 使用“柔和分散”的阴影 (更柔和) ---
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  
+  // --- 3. (关键) 增加 1px 描边 (收敛“发亮”感) ---
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  
+  // --- 4. 你的圆角 ---
+  border-radius: 10px;
+  opacity:90%;
+}
+.card-header {
+  width: 100%; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top:20px;
+
+}
+
+// 占位符和删除按钮必须有相同的宽度，以便实现标题居中
+.delete-btn,
+.delete-placeholder {
+  width: 30px; 
+  padding-right: 35px; 
+  height: auto;
+  flex-shrink: 0; 
+}
+
+// 删除按钮样式
+
+.icon-shanchu{
+  font-size: 45px;
+  color: black;
+  cursor: pointer;
+}
+
+// 标题只需要设置文字样式
+.card-title {
+  font-weight: bold;
+  color: #111111;
+  font-size: 33px;
+  // 允许标题占据中间所有空间，但因为两侧被占位符限制了，它会自动居中
+  flex-grow: 1; 
+  text-align: center; // 确保标题文字在自己的区域内居中
+}
+
+// 卡片内的表单组
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  width:90vw;
+  margin-bottom: 30px;
+}
+.form-label {
+    font-size: 30px;
+}
+
+//表单项
+.form-item {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-s;
+    margin: 60px;
+    height: 150px;
+}
