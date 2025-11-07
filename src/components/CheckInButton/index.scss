@@ -1,0 +1,192 @@
+/* checkin-button 基础样式 (已合并动画) */
+.checkin-button {
+  width: 100%;
+  height: 80px;
+  border-radius: 40px; // 采用你的新样式
+  font-size: 30px; // 采用你的新样式
+  font-weight: bold; // 采用你的新样式
+  
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  // ‼️ 关键 1: 必须设置，防止渐变溢出
+  overflow: hidden; 
+  
+  // ‼️ 关键 2: 动画基础设置
+  // (200% 宽, 默认显示 "右半边")
+  background-size: 200% 100%; 
+  background-position: 100% 0; 
+
+  // ‼️ 关键 3: 动画过渡
+  // (!! 我们删除了你原来的 transition，因为它包含的 transform 会导致长按失效 !!)
+  // 我们只对 background-position 进行 500ms 的过渡 (必须和 JS 计时器一致)
+  transition: background-position 600ms linear;
+  
+  // ‼️ 关键 4: 确保文字在最上层
+  & > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* --- 状态 1：未结束 (pending) --- */
+  &.pending {
+    color: #007AFF; // 采用你的新样式 (深蓝字)
+    
+    // ‼️ 关键 5：创建渐变背景
+    // 左半边 (蓄力色) = 你 .longpressing.pending 里的颜色
+    // 右半边 (默认色) = 你 .pending 里的颜色
+    background-image: linear-gradient(
+      to right,
+      darken(#bee6fd, 10%) 50%, // 左半边 (蓄力色)
+      #d2eefe 50%               // 右半边 (默认色: #d2eefe)
+    );
+  }
+
+  /* --- 状态 2：已超时 (overdue) --- */
+  &.overdue {
+    color: #9d411a; // 采用你的新样式
+    
+    // ‼️ 关键 6：创建渐变背景
+    // 左半边 (蓄力色) = 你 .longpressing.overdue 里的颜色
+    // 右半边 (默认色) = 你 .overdue 里的颜色
+    background-image: linear-gradient(
+      to right,
+      darken( #fabe8d , 10%) 50%, // 左半边 (蓄力色)
+      #fbc5a2 50%               // 右半边 (默认色: #FF7B00)
+    );
+  }
+  
+  /* --- 状态 3：已结束 (completed) --- */
+  &.completed,
+  &[disabled] { 
+    background-color: #E6E6E6;
+    color: #666666;
+    opacity: 1;
+    
+    // ‼️ 关键 7：重置动画属性
+    background-image: none;
+    background-size: 100% 100%;
+    background-position: 0 0;
+  }
+
+  /* --- 蓄力动画 (核心) --- */
+  &.longpressing {
+    
+    // ‼️ 关键 8：触发动画
+    // 将 background-position 移动到 0%
+    // 这会平滑地"露出"左半边的深色，形成 LTR 进度条
+    background-position: 0% 0;
+    
+    // (你原先在这里的 .pending/.overdue 样式...
+    // ...已经被我们合并到上面的 background-image 渐变里了)
+  }
+}
+// (文件最底部)
+
+/* --- 1. 定义“果冻抖动 + 成功光晕”动画 --- */
+// 这是一个更复杂、更有鼓励/庆祝感的动画
+@keyframes celebration-jiggle-glow {
+  0% {
+    transform: scale(1) rotate(0);
+    // 使用金色的光晕，代表“成就达成”
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); // 金色 (Gold)
+  }
+  25% {
+    transform: scale(1.05) rotate(-2deg); // 弹起并向左歪
+  }
+  50% {
+    transform: scale(1.05) rotate(2eg); // 弹起并向右歪
+    // 在动画中途，光晕达到最大
+    box-shadow: 0 0 30px 15px rgba(255, 215, 0, 0.7);
+  }
+  75% {
+    transform: scale(1.05) rotate(-2deg); // 再次弹向左
+  }
+  100% {
+    transform: scale(1) rotate(0); // 恢复原状
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); // 光晕消失
+  }
+}
+
+/* --- 2. 触发这个更复杂的动画 --- */
+// (和之前一样，它在 .completed.is-celebrating 时触发)
+.checkin-button.completed.is-celebrating {
+  
+  // 播放动画，持续 0.6 秒 (600ms)，让抖动更充分
+  animation: celebration-jiggle-glow 600ms ease-out;
+  
+  // 关键: 确保动画只播放一次，并停留在最后一帧
+  animation-fill-mode: forwards;
+}
+
+
+
+
+
+
+
+
+// /* --- 1. 定义“光芒扫过” (Shine Sweep) 动画 --- */
+// // 我们让光芒从左到右平移 250% 的距离
+// @keyframes celebration-shine-sweep {
+//   0% {
+//     transform: translateX(0%);
+//   }
+//   100% {
+//     transform: translateX(250%); // 平移到最右侧
+//   }
+// }
+
+// /* --- 2. 核心：为按钮添加“光芒”伪元素 --- */
+// .checkin-button {
+//   // ... (你文件顶部的 .checkin-button 样式不变) ...
+  
+//   // ‼️ 关键 1: 必须设为 relative，
+//   // 才能作为 ::before 伪元素的定位父级
+//   position: relative; 
+  
+//   // ‼️ 关键 2: 必须隐藏溢出的光芒
+//   // (你之前可能已经加了，确保它存在)
+//   overflow: hidden; 
+
+//   &::before {
+//     content: '';
+//     display: block;
+//     position: absolute;
+//     top: 0;
+    
+//     // ‼️ 关键 3: 默认藏在按钮 "左侧"
+//     left: -100%; // (重要) 
+    
+//     width: 70%; // 光芒的宽度
+//     height: 100%;
+//     z-index: 3; // 确保它在背景之上，但在文字之下
+//                 // (如果文字 z-index 是 2)
+
+//     // ‼️ 关键 4: 这就是“光芒”本身
+//     // 一个 45 度倾斜的、从透明到白色再到透明的渐变
+//     background-image: linear-gradient(
+//       45deg,
+//       rgba(255, 255, 255, 0) 0%,
+//       rgba(255, 255, 255, 0.7) 50%,
+//       rgba(255, 255, 255, 0) 100%
+//     );
+    
+//     // ‼️ 关键 5: 默认状态下没有 transform
+//     transform: translateX(0%);
+//   }
+// }
+
+// /* --- 3. 触发这个“光芒”动画 --- */
+// .checkin-button.completed.is-celebrating {
+//   // 我们的 JS 逻辑不变
+  
+//   // 当 .is-celebrating 被添加时，
+//   // 选中它的 ::before 伪元素，并播放动画
+//   &::before {
+//     // 播放动画，持续 0.8 秒 (800ms)
+//     animation: celebration-shine-sweep 800ms ease-in-out;
+//     animation-fill-mode: forwards; // 停在最后一帧 (光芒在右侧消失)
+//   }
+// }

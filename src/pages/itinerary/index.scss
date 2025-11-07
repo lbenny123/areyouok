@@ -1,17 +1,28 @@
-/* * 这是“行程报备”页面的主容器。
- * 我们假设你已在 app.scss 中设置了全局页面背景色。
-*/
+@use "../../styles/variables" as v;
+/* 行程报备页 根容器 */
 .page-container {
-  display: flex;
-  flex-direction: column;
+  // 确保页面至少有 100% 屏幕高度
+  // (我们假设你已在 app.scss 中设置了全局页面背景色)
   min-height: 100vh;
-  
-  // 页面左右留白，让按钮和卡片不要贴边
+  background-color:v.$color-bg-page;
+  // 页面左右留白，让卡片不要贴边
   padding: 16px;
   box-sizing: border-box; 
 }
 
-// 为测试按钮添加一点向上的间距
-.test-button {
-  margin-top: 16px;
+/* 卡片列表容器 */
+.card-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  
+  /* 自动在所有卡片之间增加 12px 的垂直间距 */
+  gap: 12px;
+  
+  /* (重要) 
+     为底部的“自定义 Tab Bar” 留出空间，
+     防止列表的最后一张卡片被 Tab Bar 遮住。
+     这个值你需要根据你 Tab Bar 的实际高度来调整。
+  */
+  padding-bottom: 100px; 
 }

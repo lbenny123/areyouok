@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { View, Input, Textarea, Button, Text } from '@tarojs/components';
-import ShakeInput from '../ShakeInput';
 import Taro from '@tarojs/taro';
 import './index.scss';
 
@@ -93,7 +92,7 @@ export default function ItineraryForm({
       name: name.trim(),
       returnTime: returnTime,
       remarks: remarks.trim(),
-    };
+    }; 
     onSave(formData); // onSave 会在父组件中处理后续逻辑 (如关闭浮层)
   };
 
