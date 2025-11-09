@@ -92,7 +92,7 @@ export default function ItineraryForm({
       name: name.trim(),
       returnTime: returnTime,
       remarks: remarks.trim(),
-    }; 
+    };
     onSave(formData); // onSave 会在父组件中处理后续逻辑 (如关闭浮层)
   };
 
@@ -169,13 +169,13 @@ export default function ItineraryForm({
     // 修改模式：显示删除图标
     <View className='delete-icon-wrapper' onClick={handleDeletePopup}>
       {/* 1. 使用 Iconfont 类名：iconfont + icon-shanchu */}
-      <View className='iconfont icon-shanchu' /> 
+      <View className='iconfont icon-delete' /> 
     </View>
   ) : (
     // 新建模式：显示提示图标
     <View className='info-icon-wrapper' onClick={handleInfoPopup}>
       {/* 2. 使用 Iconfont 类名：iconfont + icon-info */}
-      <View className='iconfont icon-wenhaotishi' />
+      <View className='iconfont icon-info' />
     </View>
   )
 }

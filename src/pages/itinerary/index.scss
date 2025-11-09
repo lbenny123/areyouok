@@ -4,20 +4,27 @@
   // 确保页面至少有 100% 屏幕高度
   // (我们假设你已在 app.scss 中设置了全局页面背景色)
   min-height: 100vh;
-  background-color:v.$color-bg-page;
+ 
   // 页面左右留白，让卡片不要贴边
   padding: 16px;
   box-sizing: border-box; 
+    // 使用 Flexbox 布局，让内容垂直排列并靠上对齐
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
 }
 
 /* 卡片列表容器 */
 .card-list {
-  width: 100%;
+   margin-top: 20px;
+   width: 93vw;
   display: flex;
   flex-direction: column;
   
   /* 自动在所有卡片之间增加 12px 的垂直间距 */
-  gap: 12px;
+  gap: 20px;
   
   /* (重要) 
      为底部的“自定义 Tab Bar” 留出空间，

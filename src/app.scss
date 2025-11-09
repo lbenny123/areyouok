@@ -1,3 +1,6 @@
-@import './styles/variables';
+@use  './styles/variables' as v;
 
-@import './assets/iconfont/iconfont.css';
+page {
+  // 全局页面背景色
+  background-color: v.$color-bg-page;
+}

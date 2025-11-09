@@ -1,22 +1,45 @@
 @font-face {
   font-family: "iconfont"; /* Project id 5057154 */
-  src: url('iconfont.woff2?t=1762346038477') format('woff2'),
-       url('iconfont.woff?t=1762346038477') format('woff'),
-       url('iconfont.ttf?t=1762346038477') format('truetype');
+  src: url('iconfont.woff2?t=1762591527210') format('woff2'),
+       url('iconfont.woff?t=1762591527210') format('woff'),
+       url('iconfont.ttf?t=1762591527210') format('truetype');
 }
 
 .iconfont {
   font-family: "iconfont" !important;
+  font-size: 16px;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-wenhaotishi:before {
+
+.icon-yonghu_yonghuming:before {
+  content: "\e678";
+}
+
+
+.icon-add:before {
+  content: "\e665";
+}
+
+.icon-checkin:before {
+  content: "\e62b";
+}
+
+.icon-user:before {
+  content: "\e60a";
+}
+
+.icon-edit:before {
+  content: "\e604";
+}
+
+.icon-info:before {
   content: "\e610";
 }
 
-.icon-shanchu:before {
+.icon-delete:before {
   content: "\e685";
 }
 

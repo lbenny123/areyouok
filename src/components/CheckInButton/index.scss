@@ -19,8 +19,6 @@
   background-position: 100% 0; 
 
   // ‼️ 关键 3: 动画过渡
-  // (!! 我们删除了你原来的 transition，因为它包含的 transform 会导致长按失效 !!)
-  // 我们只对 background-position 进行 500ms 的过渡 (必须和 JS 计时器一致)
   transition: background-position 600ms linear;
   
   // ‼️ 关键 4: 确保文字在最上层
@@ -119,11 +117,6 @@
   // 关键: 确保动画只播放一次，并停留在最后一帧
   animation-fill-mode: forwards;
 }
-
-
-
-
-
 
 
 

@@ -1,6 +1,6 @@
 
 import { useLaunch } from '@tarojs/taro'
-
+import './assets/iconfont/iconfont.css'
 import './app.scss'
 
 function App({ children }) {

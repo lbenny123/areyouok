@@ -40,7 +40,7 @@ export default function ContactCard(props) {
         {/* 条件渲染 只有 showDelete 为 true 时，才渲染这个删除按钮 */}
         {showDelete && (
           <View className='delete-btn' onClick={onDelete}>
-           <View className='iconfont icon-shanchu' />
+           <View className='iconfont icon-delete' />
           </View>
         )}
       </View>

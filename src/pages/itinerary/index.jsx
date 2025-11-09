@@ -3,7 +3,7 @@ import { View, Text } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 
 // 1. 引入你的所有子组件
-import ItineraryForm from '../../components/ItineraryForm'
+import ItineraryForm from '../../components/ItineraryForm/index.alipay'
 import ItineraryCard from '../../components/ItineraryCard'
 
 // 2. 引入这个页面的样式

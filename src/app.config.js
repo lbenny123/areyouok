@@ -13,25 +13,24 @@ export default defineAppConfig({
       desc: '用于快速登录/注册' // 这句话会显示在授权弹窗上
     }
   },
-  // tabBar: {
-  //   color: "#666666",        // 未选中文字颜色
-  //   selectedColor: "#007AFF",  // 选中文字颜色
-  //   backgroundColor: "#FFFFFF",  // 背景色
-  //   borderStyle: 'black',     // 顶部边框线
-  //   list: [
-  //     {
-  //       pagePath: 'pages/itinerary/index', // 对应 pages 数组里的路径
-  //       text: '行程报备'
-  //       // iconPath: '...' (图标路径)
-  //       // selectedIconPath: '...'
-  //     },
-  //     {
-  //       pagePath: 'pages/profile/index',
-  //       text: '我的'
-  //       // iconPath: '...'
-  //       // selectedIconPath: '...'
-  //     }
-  //   ]
-  // }
-  
+ tabBar: {
+    // 3. 关键：告诉 Taro 你要用“自定义”的 Tab Bar
+    custom: true, 
+    
+    // (注意) 即使是 custom: true, 下面的 list 也必须保留
+    // 它用于“占位”和告诉 Taro 哪些页面是 Tab 页面
+    color: "#666666",
+    selectedColor: "#007AFF",
+    backgroundColor: "#FFFFFF",
+    list: [
+      {
+        pagePath: 'pages/itinerary/index',
+        text: '行程报备'
+      },
+      {
+        pagePath: 'pages/profile/index',
+        text: '我的'
+      }
+    ]
+  }
 })
