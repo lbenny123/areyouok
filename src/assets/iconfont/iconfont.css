@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 5057154 */
-  src: url('iconfont.woff2?t=1762591527210') format('woff2'),
-       url('iconfont.woff?t=1762591527210') format('woff'),
-       url('iconfont.ttf?t=1762591527210') format('truetype');
+  src: url('iconfont.woff2?t=1762590736535') format('woff2'),
+       url('iconfont.woff?t=1762590736535') format('woff'),
+       url('iconfont.ttf?t=1762590736535') format('truetype');
 }
 
 .iconfont {
@@ -13,11 +13,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-
-.icon-yonghu_yonghuming:before {
-  content: "\e678";
+.icon-yonghu1:before {
+  content: "\e60f";
 }
-
 
 .icon-add:before {
   content: "\e665";

@@ -73,7 +73,7 @@ export default function CustomTabBar() {
           onClick={() => handleSwitchTab('/pages/profile/index')}
         >
           {/* 你需要一个 icon-profile 图标 */}
-          <View className='iconfont icon-yonghu_yonghuming' />
+          <View className='iconfont icon-yonghu1' />
         </View>
       </View>
     </View>

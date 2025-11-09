@@ -1,0 +1,87 @@
+/* 假设你已在 app.scss 中设置了 page 的灰色背景 */
+
+.profile-container {
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* 1. 顶部用户信息卡片 */
+.user-info-card {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #F0F0F0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 16px;
+  
+  .iconfont {
+    font-size: 32px;
+    color: #888;
+  }
+}
+
+.username {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* 2. 功能列表组 (白色卡片) */
+.options-group {
+  background: #FFFFFF;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  
+  // 组内的每一行
+  .option-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    
+    // 添加分割线
+    border-bottom: 1px solid #F0F0F0;
+    
+    // 组里的最后一行，去掉分割线
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.option-label {
+  font-size: 16px;
+  color: #333;
+}
+
+// “删除账号”的红色文字
+.delete-text {
+  color: #FF4D4F;
+}
+
+.option-right {
+  display: flex;
+  align-items: center;
+  gap: 8px; // 元素间隔
+  
+  .iconfont {
+    font-size: 16px;
+    color: #AAAAAA;
+  }
+  
+  .option-switch {
+    // 支付宝小程序的 Switch 默认尺寸可能较大，
+    // 可以用 transform 缩放
+    transform: scale(0.8);
+  }
+}
