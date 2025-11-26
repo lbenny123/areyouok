@@ -44,7 +44,7 @@
 
 .icon-delete{
   font-size: 45px;
-  color: #242424;
+  color: #242424;  
   cursor: pointer;
 }
 
@@ -65,6 +65,7 @@
   flex-direction: column;
   width:90vw;
   margin-bottom: 30px;
+  box-sizing: border-box;
 }
 .form-label {
     font-size: 30px;
@@ -74,7 +75,52 @@
 .form-item {
     display: flex;
     flex-direction: column;
-    gap: v.$spacing-s;
-    margin: 60px;
-    height: 150px;
+    gap: 24px;
+    margin: 55px; 
+    
+  }
+  .error-msg {
+    font-size: 24px;
+    color: #d73739; 
+    padding-left: 4px;
+    // 加上一个小动画让它出现得更自然
+    animation: fadeIn 0.3s ease-in-out;
+  }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
+.input-wrapper {
+  position: relative; // 关键：作为定位基准
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 90px;
+  box-sizing: border-box;
+  
+}
+
+.eye-btn {
+    position: absolute; // 绝对定位
+    right: 20px;        // 靠右固定
+    top: 0;
+    bottom: 0;          // 高度撑满
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;        // 层级高于输入框
+
+    .eye-text {
+      font-size: 28px;  // 根据你的设计稿调整
+      color: #576b95;   // 典型的链接/操作色
+    }
+    
+    &:active {
+      opacity: 0.6;     // 点击反馈
+    }
+  }
+  .eye-btn .iconfont {
+    font-size: 45px;
+    color: #333; 
+
+  }

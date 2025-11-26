@@ -3,6 +3,9 @@ import React, { useState, useEffect } from 'react'
 import { View, Text, Lottie } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import './index.scss' // 导入组件自己的 scss
+  
+// src/components/CheckInOverlay/index.jsx
+import { completeTodayCheckIn } from '../../services/api'; // 1. 引入接口
 
 // --- (所有常量保持不变) ---
 const LOTTIE_SUCCESS_PATH = 'https://lottie.host/2b210db2-883b-43fe-a294-115ac7760b4e/slzUXWGmMh.json'
@@ -19,15 +22,33 @@ export default function CheckInOverlay(props) {
   const [isFadingOut, setIsFadingOut] = useState(false)
 
   // --- (所有 useEffect 保持不变) ---
-  
-  // 模拟自动打卡
+
+
+// ...
+
+  // 模拟自动打卡 -> 改为 -> 真实自动打卡
   useEffect(() => {
-    const checkInTimer = setTimeout(() => {
-      console.log('打卡 API 成功！')
-      setStatus('success') 
-    }, 1500); 
-    return () => clearTimeout(checkInTimer);
-  }, []) 
+    // 定义一个异步函数
+    const doCheckIn = async () => {
+      try {
+        // 2. 调用真实后端接口
+        await completeTodayCheckIn(); 
+        console.log('打卡 API 成功！');
+        
+        // 3. 成功后切换状态，播放动画
+        setStatus('success'); 
+      } catch (e) {
+        console.error('打卡失败', e);
+        // 如果失败了，建议直接关闭，或者显示失败状态
+        if (props.onClose) props.onClose(); 
+      }
+    };
+
+    // 执行
+    doCheckIn();
+
+    // 注意：删除了之前的 setTimeout，现在靠 API 响应速度决定快慢
+  }, []);
 
   // 同步文字
   useEffect(() => {

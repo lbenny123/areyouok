@@ -53,10 +53,11 @@
 
 /* 3. 卡片列表容器 (来自你的代码，非常好) */
 .card-list {
-  // margin-top: 20px; (已删除，因为 banner 会自动撑开)
+  margin-top: 24px;
   width: 93vw;
   display: flex;
   flex-direction: column;
+
   
   /* (来自你的代码) 自动在所有卡片之间增加 20px 的垂直间距 */
   gap: 20px;

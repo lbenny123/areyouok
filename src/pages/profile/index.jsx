@@ -4,6 +4,8 @@ import Taro from '@tarojs/taro'
 import './index.scss'
 
 import CustomModal from '../../components/CustomModal'
+import CustomTabBar from '../../customize-tab-bar'
+
 
 export default function ProfilePage() {
   
@@ -177,6 +179,7 @@ export default function ProfilePage() {
         confirmMode="click" // (这个是普通点击)
         onConfirm={() => setIsContactModalOpen(false)} // 点击确认只关闭弹窗
       />
+      <CustomTabBar />
     </View>
   )
 }

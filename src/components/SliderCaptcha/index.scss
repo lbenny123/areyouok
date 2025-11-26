@@ -1,0 +1,153 @@
+.slider-captcha-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.captcha-card {
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  position: relative; 
+  box-sizing: border-box;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+
+  .title { font-size: 36rpx; font-weight: 600; color: #333; }
+  .actions {
+    display: flex;
+    gap: 30rpx;
+    .refresh-btn { font-size: 40rpx; color: #666; padding: 10rpx; }
+    .close-btn { font-size: 46rpx; color: #999; padding: 10rpx; line-height: 1; }
+  }
+}
+
+.desc {
+  font-size: 28rpx;
+  color: #888;
+  margin-bottom: 24rpx;
+  display: block;
+}
+
+/* 图片容器：重要修改，取消 overflow:hidden，允许子元素阴影溢出 */
+.img-wrapper {
+  position: relative;
+  background: #f0f0f0;
+  border-radius: 16rpx; /* 虽然不切图，但保留圆角给 loading 用 */
+  /* box-shadow: inset 0 0 10rpx rgba(0,0,0,0.1); */
+
+  /* 单独给图片加圆角 */
+  .bg-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 16rpx; 
+  }
+
+  /* 缺口：加重内阴影，使其看起来是个“坑” */
+  .target-hole {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.4); /* 半透明黑 */
+    /* 关键：强烈的内阴影 */
+    border-radius: 16rpx;
+    box-shadow: inset 0 0 20rpx rgba(0,0,0,0.9); 
+    border: 1px solid rgba(255,255,255,0.2);
+    z-index: 1;
+  }
+
+  /* Loading 遮罩也要有圆角 */
+  .loading-mask {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: #f7f7f7;
+    border-radius: 16rpx;
+    display: flex; align-items: center; 
+    justify-content: center;
+    color: #999; font-size: 30rpx; z-index: 5;
+  }
+}
+
+/* 悬浮滑块外层 
+   现在它在 img-wrapper 内部，top 坐标和缺口完全一致，物理对齐
+*/
+.puzzle-piece-wrap {
+  position: absolute;
+  z-index: 100;
+  /* 强烈的外部投影，产生悬浮感 */
+  box-shadow: 0 0 20rpx rgba(0,0,0,0.8);
+}
+
+/* 悬浮滑块内层 */
+.puzzle-piece-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* 裁剪内部图片 */
+  position: relative;
+  background: #fff;
+  border: 4rpx solid #fff; /* 白边 */
+  border-radius: 16rpx;
+  box-sizing: border-box;
+}
+
+/* 滑动条保持不变 */
+.track-box { margin-top: 40rpx; }
+
+.track-area {
+  width: 100%;
+  height: 90rpx;
+  background: #eef1f5;
+  border-radius: 45rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 4rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.track-text {
+  width: 100%;
+  height: 90rpx;
+  line-height: 90rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: #999;
+  position: absolute;
+  top: 0; left: 0;
+}
+
+.track-slider {
+  width: 110rpx;
+  height: 90rpx;
+  background: #fff;
+  border-radius: 45rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+
+  .slider-icon {
+    font-size: 40rpx;
+    font-weight: bold;
+    color: #333;
+    &.success { color: #52c41a; }
+    &.error { color: #ff4d4f; }
+  }
+}
+
+.shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+  40%, 60% { transform: translate3d(8px, 0, 0); }
+}

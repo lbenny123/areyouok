@@ -3,19 +3,61 @@ import Taro from "@tarojs/taro";
 import { BASE_URL, USE_MOCK } from "../config/index";
 
 //. 模拟后端计数器 (重置为0，方便你先登录进去)
-let mockSmsCount = 0;
-
-// 🆕 2. 模拟数据库：紧急联系人列表 (保存在内存中，刷新小程序会重置)
+let mockSmsCount = 3;
+//模拟紧急联系人卡片
 let mockContacts = [
   { 
     priority: 1, 
     display_name: "Mock妈妈", 
     relationship: "Mother", 
-    phone_masked: "138****0000", 
-    phone: "+8613800000000",
+    phone_masked: '19942166440',
     created_at: "2023-01-01"
   }
 ];
+
+//模拟行程报备项目
+let mockJourneys = [
+  { 
+    id: "1", 
+    title: "Mock黄山徒步", 
+    status: "ongoing", 
+    expected_return_time: "2025-11-08T16:00:00+08:00", 
+    note: "备注1",
+    created_at: "2023-01-01" 
+  }
+];
+//模拟平安打卡数据
+let mockCheckIns = {
+  // 默认今天未打卡
+  today: {
+    date: new Date().toISOString().split('T')[0], // "2025-03-05"
+    status: "pending", // pending | done
+    deadline: "20:00:00",
+    grace_until: "21:00:00"
+  }
+};
+
+// src/utils/request.js (升级版 Mock 数据)
+
+let mockUserProfile = {
+  id: "888",
+  nickname: "Mock小安",
+  status: "active", // 用户状态
+  
+  // 额度信息 (如果你要测个人中心)
+  quotas: {
+    sms_balance: 100,
+    voice_balance: 50
+  },
+  
+  // 设置信息 (平安打卡核心)
+  settings: {
+    daily_check_in_enabled: true, // 开关
+    daily_check_in_deadline: "20:00:00",
+    daily_check_in_grace_until: "21:00:00",
+    journey_auto_notify: true
+  }
+};
 
 export const request = async (url, method = "GET", data = {}) => {
   
@@ -27,72 +69,64 @@ export const request = async (url, method = "GET", data = {}) => {
     // 🆕 模块 A: 紧急联系人管理 (模拟增删改查)
     // ---------------------------------------------------------
 
-    // A1. 获取列表 (GET /v1/contacts)
+    // A1. 获取列表 (GET)
+    // 匹配: /v1/contacts
     if (url.includes('/v1/contacts') && method === 'GET') {
+      console.log('🔍 [Mock] 获取列表');
+      const mockResponseList = mockContacts.map(c => ({
+          ...c,
+          phone_masked: c.phone, 
+          // phone: c.phone // 可传可不传，反正前端优先读 masked
+      }));
       return Promise.resolve({
         statusCode: 200,
-        data: {
-          data: mockContacts // 返回当前的内存数组
-        }
+        data: { data: mockResponseList }
       });
     }
 
-    // A2. 新增联系人 (POST /v1/contacts)
-    if (url.includes('/v1/contacts') && method === 'POST') {
-      // 模拟冲突校验：如果该顺位(priority)已经有人了
-      const exists = mockContacts.find(c => c.priority === data.priority);
-      if (exists) {
-        return Promise.reject({
-          statusCode: 409,
-          data: { error: { code: 'CONTACT_PRIORITY_CONFLICT', message: 'Mock: 该顺位已存在联系人' } }
-        });
-      }
+    // A2. 新增联系人 (POST)
+    if (url.endsWith('/v1/contacts') && method === 'POST') {
+      console.log('Bn [Mock] 新增联系人', data);
       
-      // 模拟入库
-      const newContact = {
-        ...data,
-        phone_masked: data.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'), // 简单模拟脱敏
-        created_at: new Date().toISOString()
+      if (mockContacts.find(c => c.priority === data.priority)) {
+         return Promise.reject({ statusCode: 409, data: { error: { code: 'CONTACT_PRIORITY_CONFLICT' } } });
+      }
+      const newContact = { 
+          ...data, 
+          id: Date.now().toString(),
+          created_at: new Date().toISOString() 
       };
       mockContacts.push(newContact);
-      // 按顺位排序
+      mockContacts.push(newContact);
       mockContacts.sort((a, b) => a.priority - b.priority);
-
+      
       return Promise.resolve({ statusCode: 201, data: { data: newContact } });
     }
 
-    // A3. 删除联系人 (DELETE /v1/contacts/{priority})
-    if (url.includes('/v1/contacts/') && method === 'DELETE') {
-      // 提取 URL 最后的数字 (priority)
-      const priority = parseInt(url.split('/').pop());
-      
-      // 从数组中移除
-      const initialLength = mockContacts.length;
-      mockContacts = mockContacts.filter(c => c.priority !== priority);
-      
-      if (mockContacts.length === initialLength) {
-         // 没删掉，说明不存在
-         return Promise.resolve({ statusCode: 404, data: {} });
-      }
-
-      return Promise.resolve({ statusCode: 200, data: { message: "Mock: 删除成功" } });
-    }
-
-    // A4. 修改联系人 (PUT /v1/contacts/{priority})
+    // A3. 更新联系人 (PUT)
+    // 匹配: /v1/contacts/1, /v1/contacts/2 ...
+    // 💡 逻辑改为：只要包含 '/v1/contacts/' 且方法是 PUT
     if (url.includes('/v1/contacts/') && method === 'PUT') {
-      const priority = parseInt(url.split('/').pop());
+      // 虽然不用正则，但我们还得把 URL 最后的数字(priority) 抠出来
+      const priority = parseInt(url.split('/').pop()); 
+      console.log(`📝 [Mock] 更新第 ${priority} 顺位`, data);
+
       const index = mockContacts.findIndex(c => c.priority === priority);
-      
       if (index > -1) {
-        // 更新数据
-        mockContacts[index] = {
-          ...mockContacts[index],
-          ...data,
-          phone_masked: data.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
-        };
+        mockContacts[index] = { ...mockContacts[index], ...data };
         return Promise.resolve({ statusCode: 200, data: { data: mockContacts[index] } });
       }
       return Promise.resolve({ statusCode: 404, data: {} });
+    }
+
+    // A4. 删除联系人 (DELETE)
+    // 💡 逻辑同上：只要包含 '/v1/contacts/' 且方法是 DELETE
+    if (url.includes('/v1/contacts/') && method === 'DELETE') {
+      const priority = parseInt(url.split('/').pop());
+      console.log(`🗑️ [Mock] 删除第 ${priority} 顺位`);
+      
+      mockContacts = mockContacts.filter(c => c.priority !== priority);
+      return Promise.resolve({ statusCode: 200, data: { message: "Deleted" } });
     }
 
     // ---------------------------------------------------------
@@ -100,7 +134,7 @@ export const request = async (url, method = "GET", data = {}) => {
     // ---------------------------------------------------------
 
     // B1. 滑块兑换
-    if (url.includes('/auth/phone/verify-slider')) {
+    if (url.includes('v1/auth/phone/verify-slider')) {
       return Promise.resolve({
         statusCode: 200,
         data: {
@@ -113,7 +147,7 @@ export const request = async (url, method = "GET", data = {}) => {
     }
 
     // B2. 发送验证码
-    if (url.includes('/auth/phone/send-captcha')) {
+    if (url.includes('v1/auth/phone/send-captcha')) {
       return new Promise((resolve, reject) => {
         setTimeout(() => {
           if (data.captcha_verify_param && data.captcha_verify_param.startsWith('mock_final_token')) {
@@ -156,6 +190,101 @@ export const request = async (url, method = "GET", data = {}) => {
           mobile: "+8613800138000",
           access_token: "mock_alipay_token",
           user: { id: "999", status: "active" }
+        }
+      });
+    }
+    // =========================================================
+    // 🆕 模块 C: 行程报备 Mock
+    // =========================================================
+
+    // C1. 获取列表
+    if (url.includes('/v1/journeys') && method === 'GET') {
+      // 简单模拟状态筛选
+      let list = mockJourneys;
+      if (data.status) {
+        list = list.filter(j => j.status === data.status);
+      }
+      return Promise.resolve({ statusCode: 200, data: { data: list } });
+    }
+
+    // C2. 创建行程
+    if (url.endsWith('/v1/journeys') && method === 'POST') {
+      const newJourney = {
+        id: Date.now().toString(),
+        title: data.title,
+        status: 'ongoing', // 默认进行中
+        expected_return_time: data.expected_return_time,
+        note: data.note || '',
+        created_at: new Date().toISOString()
+      };
+      mockJourneys.unshift(newJourney); // 加到最前面
+      return Promise.resolve({ statusCode: 201, data: { data: newJourney } });
+    }
+
+    // C3. 更新行程 (PATCH)
+    if (url.match(/\/v1\/journeys\/\w+$/) && method === 'PATCH') {
+      const id = url.split('/')[3]; // /v1/journeys/{id}
+      const index = mockJourneys.findIndex(j => j.id === id);
+      if (index > -1) {
+        mockJourneys[index] = { ...mockJourneys[index], ...data };
+        return Promise.resolve({ statusCode: 200, data: { data: mockJourneys[index] } });
+      }
+      return Promise.resolve({ statusCode: 404, data: {} });
+    }
+
+    // C4. 完成行程 (打卡)
+    if (url.includes('/complete') && method === 'POST') {
+      const id = url.split('/')[3];
+      const index = mockJourneys.findIndex(j => j.id === id);
+      if (index > -1) {
+        mockJourneys[index].status = 'ended'; // 标记结束
+        return Promise.resolve({ statusCode: 200, data: { data: mockJourneys[index] } });
+      }
+    }
+    
+    // C5. 删除行程
+    if (url.match(/\/v1\/journeys\/\w+$/) && method === 'DELETE') {
+      const id = url.split('/')[3];
+      mockJourneys = mockJourneys.filter(j => j.id !== id);
+      return Promise.resolve({ statusCode: 200, data: { message: "Deleted" } });
+    }
+
+    //=========================================================
+    // 🆕 模块 D: 平安打卡 Mock
+    // =========================================================
+    // D1. 获取用户资料 & 设置
+    if (url.includes('/v1/users/me') && method === 'GET') {
+      console.log('🔍 [Mock] 获取用户资料 & 设置', mockUserProfile);
+      return Promise.resolve({
+        statusCode: 200,
+        data: { data: mockUserProfile }
+      });
+    }
+
+    // D1. 查询今日状态
+    if (url.includes('/v1/check-ins/today') && !url.includes('/complete') && method === 'GET') {
+      console.log('🔍 [Mock] 查询今日打卡:', mockCheckIns);
+      return Promise.resolve({ 
+        statusCode: 200, 
+        data: { data: mockCheckIns.today } 
+      });
+    }
+
+    // D2. 完成今日打卡
+    if (url.includes('/v1/check-ins/today/complete') && method === 'POST') {
+      console.log('✅ [Mock] 执行打卡');
+      // 更新状态
+      mockCheckIns.today.status = "done";
+      mockCheckIns.today.completed_at = new Date().toISOString();
+       console.log('✅ [Mock] 打卡后状态:', mockCheckIns);
+      return Promise.resolve({
+        statusCode: 200,
+        data: {
+          data: {
+            ...mockCheckIns.today,
+            streak_days: 16, // 模拟连续打卡天数
+            reward_points: 5
+          }
         }
       });
     }

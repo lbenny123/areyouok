@@ -1,168 +1,202 @@
-// src/pages/itinerary/index.jsx
-
-
-
 import { useState, useEffect } from 'react' 
 import { View, Text } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 
+// 1. 引入所有需要的 API 接口
+import { 
+  getJourneys, createJourney, updateJourney, deleteJourney, completeJourney, // 行程相关
+  getTodayCheckInStatus, completeTodayCheckIn, getUserProfile // 🆕 平安打卡相关
+} from '../../services/api';
+
 import ItineraryForm from '../../components/ItineraryForm/index.alipay'
 import ItineraryCard from '../../components/ItineraryCard'
 import CheckInOverlay from '../../components/CheckInOverlay'    
+import CustomTabBar from '../../customize-tab-bar'
 import './index.scss'
 
-// 存储 KEY
-const STORAGE_KEY_PEACE_CHECKIN = 'peaceCheckinEnabled'
-const STORAGE_KEY_LAST_CHECKIN_TIME = 'lastCheckInTime'
-// 测试数据
-const MOCK_DATA = [
-  { id: 1, name: '国庆黄山徒步', returnTime: '2025/11/08 16:00', hasCheckedIn: false, remarks: '备注1' },
-  { id: 2, name: '九月份马里亚纳海沟海钓', returnTime: '2025/09/05 18:00', hasCheckedIn: true, remarks: '备注2' },
-  { id: 3, name: '测试超时', returnTime: '2025/11/06 10:00', hasCheckedIn: false, remarks: '备注3' }
-]
+const STORAGE_KEY_LAST_CHECKIN_TIME = 'lastCheckInTime';
 
 export default function ItineraryListPage() {
   
-  const checkOpenFormSignal = () => {
-    console.log('ItineraryPage: 检查“+”号暗号...');
-    const shouldOpenModal = Taro.getStorageSync('openItineraryModal');
-    
-    if (shouldOpenModal === true) {
-      console.log('ItineraryPage: 发现“+”号暗号，打开行程浮层');
-      handleOpenNewForm(); // 打开表单
-      Taro.removeStorageSync('openItineraryModal'); // (关键) 用完即焚
-    }
-  }
   // 页面状态
   const [itineraryList, setItineraryList] = useState([]) 
   const [isFormOpen, setIsFormOpen] = useState(false) 
   const [editingData, setEditingData] = useState(null) 
   const [showOverlay, setShowOverlay] = useState(false)
   const [showCheckedInBanner, setShowCheckedInBanner] = useState(false)
+  const [checkInStatus, setCheckInStatus] = useState('checking');
 
-  // 页面加载：获取行程列表
+  // ==========================================
+  // 1. 行程列表数据加载
+  // ==========================================
+  const loadData = async () => {
+    try {
+      // 顶部显示加载转圈，不干扰用户操作
+      Taro.showNavigationBarLoading();
+      
+      const res = await getJourneys();
+      // 兼容处理数据结构
+      const list = res.data?.data ? res.data.data : (res.data || []);
+      
+      const formattedList = list.map(item => ({
+        id: item.id,
+        name: item.title, 
+        // 时间格式处理: 2025-11-08T16:00... -> 2025-11-08 16:00
+        returnTime: item.expected_return_time ? item.expected_return_time.replace('T', ' ').substring(0, 16) : '',
+        hasCheckedIn: item.status === 'ended', 
+        remarks: item.note
+      }));
+      
+      setItineraryList(formattedList);
+      Taro.hideNavigationBarLoading();
+    } catch (e) {
+      console.error('加载失败', e);
+      Taro.hideNavigationBarLoading();
+    }
+  };
+
   useEffect(() => {
-    console.log('加载行程列表...')
-    setItineraryList(MOCK_DATA) 
+    loadData(); // 初始化加载
     
+    // 监听 TabBar 加号事件
     Taro.eventCenter.on('showNewItineraryModal', handleOpenNewForm)
     return () => {
       Taro.eventCenter.off('showNewItineraryModal', handleOpenNewForm)
     }
   }, [])
 
-  // 页面显示：处理平安打卡逻辑
+ // ==========================================
+  // 2. 平安打卡核心逻辑 (简化版)
+  // ==========================================
+  
+  const checkOpenFormSignal = () => {
+    const shouldOpenModal = Taro.getStorageSync('openItineraryModal');
+    if (shouldOpenModal === true) {
+      handleOpenNewForm(); 
+      Taro.removeStorageSync('openItineraryModal'); 
+    }
+  }
+
+  // 🆕 这里的逻辑变简单了：只负责“检查”，不负责“执行”
+  const checkPeaceStatus = async () => {
+    try {
+      const profileRes = await getUserProfile();
+      const settings = profileRes.data?.data?.settings || profileRes.data?.settings || {};
+      
+      if (!settings.daily_check_in_enabled) {
+        checkOpenFormSignal(); 
+        return;
+      }
+
+      const res = await getTodayCheckInStatus();
+      const statusData = res.data?.data || res.data || {};
+
+      if (statusData.status === 'pending') {
+        // ⚡️ 核心：发现没打卡，直接显示浮层
+        // 浮层组件挂载后，会自动触发它内部的 useEffect 去打卡
+        setShowOverlay(true);
+        setShowCheckedInBanner(false);
+      } else if (statusData.status === 'done') {
+        setShowOverlay(false);
+        setShowCheckedInBanner(true);
+        checkOpenFormSignal(); 
+      } else {
+        checkOpenFormSignal();
+      }
+
+    } catch (e) {
+      console.error('查询状态失败', e);
+      checkOpenFormSignal();
+    }
+  };
 
   useDidShow(() => {
-    
-    // --- 【调试开关】 ---
-    // 改成 'animation' 来强制看动画
-    // 改成 'banner'    来强制看 Banner
-    // 改成 'none'      来使用“生产环境”逻辑
-    const DEBUG_MODE = 'none';
-    
-    if (DEBUG_MODE === 'animation') {
-      console.log('【调试模式】：强制显示打卡浮层！');
-      setShowOverlay(true);
-      setShowCheckedInBanner(false);
-      return; // 调试动画时，直接退出
-    }
-    
-    if (DEBUG_MODE === 'banner') {
-      console.log('【调试模式】：强制显示“已打卡”Banner！');
-      setShowOverlay(false);
-      setShowCheckedInBanner(true);
-      return; // 调试 Banner 时，直接退出
-    }
-    
-    // --- 【生产环境逻辑】 (当 DEBUG_MODE = 'none') ---
-
-    // 1. 检查“平安打卡”总开关
-    const peaceCheckinEnabled = Taro.getStorageSync(STORAGE_KEY_PEACE_CHECKIN) || false
-    const lastCheckInTime = Taro.getStorageSync(STORAGE_KEY_LAST_CHECKIN_TIME) || 0
-
-    if (!peaceCheckinEnabled) {
-      // 总开关没开
-      setShowCheckedInBanner(false)
-      
-      // (关键) 既然不需要平安打卡，我们就去检查“+”号暗号
-      checkOpenFormSignal();
-      return // 退出
-    }
-    
-    // 2. 检查“平安打卡”时间
-    const now = Date.now()
-    let lastBoundary = new Date()
-    if (lastBoundary.getHours() < 21) {
-      lastBoundary.setDate(lastBoundary.getDate() - 1)
-    }
-    lastBoundary.setHours(21, 0, 0, 0)
-    
-    if (lastCheckInTime < lastBoundary.getTime()) {
-      // --- 3. (高优先级) 需要“平安打卡” ---
-      console.log('useDidShow: 触发平安打卡浮层');
-      setShowOverlay(true)
-      setShowCheckedInBanner(false)
-      // (注意：我们在这里 *不* 检查“+”号暗号，等待动画结束后再检查)
-      
-    } else {
-      // --- 4. (低优先级) 今天已打卡 ---
-      console.log('useDidShow: 今天已打卡');
-      setShowOverlay(false)
-      setShowCheckedInBanner(true)
-      
-      // (关键) 既然不需要平安打卡，我们就去检查“+”号暗号
-      checkOpenFormSignal();
-    }
+    checkPeaceStatus();
   })
-  
-  
-  // 平安打卡完成
-  const handleCheckInFinish = () => {
-    setShowOverlay(false)
-    console.log('确认打卡...')
-    Taro.setStorageSync(STORAGE_KEY_LAST_CHECKIN_TIME, Date.now())
-    setShowCheckedInBanner(true)
-  }
 
-  // 行程打卡
-  const handleCheckIn = (id) => {
-    console.log(`行程 ${id} 打卡...`)
-    setItineraryList(prevList => 
-      prevList.map(item => 
-        item.id === id ? { ...item, hasCheckedIn: true } : item
-      )
-    )
+  // 🆕 当浮层动画播放完毕，通知父组件“结束了”
+  const handleOverlayClose = () => {
+    console.log('收到组件关闭信号');
+    setShowOverlay(false);          // 1. 卸载浮层
+    setShowCheckedInBanner(true);   // 2. 显示顶部横幅
+    
+    // 3. 记录一下本地时间 (可选)
+    Taro.setStorageSync(STORAGE_KEY_LAST_CHECKIN_TIME, Date.now());
+    
+    checkOpenFormSignal();          // 4. 继续检查加号
+  }
+  // ==========================================
+  // 3. 行程报备操作 (增删改查)
+  // ==========================================
+
+  // 行程归来打卡
+  const handleCheckIn = async (id) => { 
+    try {
+      Taro.showLoading({ title: '打卡中...' });
+      await completeJourney(id); 
+      Taro.hideLoading();
+      Taro.showToast({ title: '打卡成功', icon: 'success' });
+      loadData(); 
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showToast({ title: '打卡失败', icon: 'none' });
+    }
   }
   
-  // 保存行程
-  const handleSave = (formData) => {
-    if (editingData) {
-      console.log(`编辑行程 ${editingData.id}...`)
-      setItineraryList(prevList => 
-        prevList.map(item => 
-          item.id === editingData.id ? { ...item, ...formData } : item
-        )
-      )
-    } else {
-      console.log('新增行程...')
-      const newItem = { ...formData, id: Date.now(), hasCheckedIn: false }
-      setItineraryList(prevList => [newItem, ...prevList])
+  // 保存行程 (新增/修改)
+  const handleSave = async (formData) => { 
+    try {
+      Taro.showLoading({ title: '保存中...' });
+      
+      // 格式化时间为 ISO8601
+      let isoTime = formData.returnTime;
+      if (isoTime && isoTime.includes(' ') && !isoTime.includes('T')) {
+          isoTime = isoTime.replace(' ', 'T') + ':00+08:00'; 
+      }
+
+      const payload = {
+        title: formData.name,
+        expected_return_time: isoTime, 
+        note: formData.remarks
+      };
+
+      if (editingData) {
+        await updateJourney(editingData.id, payload); 
+      } else {
+        await createJourney(payload); 
+      }
+      
+      Taro.hideLoading();
+      Taro.showToast({ title: '保存成功', icon: 'success' });
+      
+      handleCloseForm();
+      loadData(); 
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showToast({ title: '保存失败', icon: 'none' });
     }
-    handleCloseForm()
   }
 
   // 删除行程
-  const handleDelete = () => {
+  const handleDelete = async () => { 
     if (!editingData) return
-    console.log(`删除行程 ${editingData.id}...`)
-    setItineraryList(prevList => 
-      prevList.filter(item => item.id !== editingData.id)
-    )
-    handleCloseForm()
+    try {
+      Taro.showLoading({ title: '删除中...' });
+      await deleteJourney(editingData.id); 
+      Taro.hideLoading();
+      Taro.showToast({ title: '已删除', icon: 'success' });
+      
+      handleCloseForm();
+      loadData(); 
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showToast({ title: '删除失败', icon: 'none' });
+    }
   }
 
-  // 浮层控制
+  // ==========================================
+  // 4. UI 控制 (浮层开关)
+  // ==========================================
   const handleOpenNewForm = () => {
     Taro.eventCenter.trigger('tabBarStatus', { hide: true })
     setEditingData(null)
@@ -183,6 +217,7 @@ export default function ItineraryListPage() {
 
   return (
     <View className='page-container'>
+      {/* 如果你之前写了 <CustomNavbar />，记得加在这里 */}
       
       {showCheckedInBanner && (
         <View className='peace-checkin-banner'>
@@ -210,10 +245,11 @@ export default function ItineraryListPage() {
         initialData={editingData}
       />
       
-      {showOverlay && (
-        <CheckInOverlay onClose={handleCheckInFinish} />
+     {showOverlay && (
+        <CheckInOverlay onClose={handleOverlayClose} />
       )}
-      
+
+      <CustomTabBar />
     </View>
   )
 }

@@ -1,6 +1,19 @@
 // src/services/api.js
 import { request } from "../utils/request";
 
+
+
+/**
+ * 获取用户资料与设置
+ * @description 获取已登录用户的详细资料，用于判断用户状态 (status)
+ * @returns {Promise} 返回用户信息对象
+ */
+export const getUserProfile = () => {
+  // 文档地址: GET /v1/users/me
+  return request("/v1/users/me", "GET");
+};
+
+
 // ==========================================
 // 📱 手机号验证与登录模块
 // ==========================================
@@ -14,10 +27,20 @@ import { request } from "../utils/request";
  * @param {string} [data.captcha_verify_param] - (可选) 滑块验证通过后的 Token
  */
 export const sendCaptcha = (data) => {
-  // 文档地址: POST /v1/auth/phone/send-captcha
-  return request("/auth/phone/send-captcha", "POST", data);
-};
+  // 构造请求体
+  const payload = {
+    phone: data.phone,
+    scene_id: data.scene_id,
+  };
 
+  // ⚡️ 关键修正：参数名映射
+  // 前端通用名叫 captcha_verify_param，但在发送验证码时，后端要的是 verify_token
+  if (data.captcha_verify_param) {
+    payload.verify_token = data.captcha_verify_param;
+  }
+
+  return request("/v1/auth/phone/send-captcha", "POST", payload);
+};
 /**
  * 2. 验证码登录/注册
  * @description 提交手机号和验证码进行登录，自动注册新用户
@@ -27,7 +50,7 @@ export const sendCaptcha = (data) => {
  */
 export const verifyLogin = (data) => {
   // 文档地址: POST /v1/auth/phone/verify
-  return request("/auth/phone/verify", "POST", data);
+  return request("/v1/auth/phone/verify", "POST", data);
 };
 
 /**
@@ -39,21 +62,12 @@ export const verifyLogin = (data) => {
  */
 export const alipayLogin = (data) => {
   // 文档地址: POST /v1/auth/miniapp/alipay/exchange
-  return request("/auth/miniapp/alipay/exchange", "POST", data);
+  return request("/v1/auth/miniapp/alipay/exchange", "POST", data);
 };
 
-/**
- * 4. 获取当前用户信息
- * @description 获取已登录用户的详细资料，用于判断用户状态 (status)
- * @returns {Promise} 返回用户信息对象
- */
-export const getUserProfile = () => {
-  // 文档地址: GET /v1/users/me
-  return request("/users/me", "GET");
-};
 
 /**
- * 5. 滑块验证凭证兑换
+ * 4. 滑块验证凭证兑换
  * @description 前端滑块通过后，将阿里云凭证发给后端进行二次校验，换取临时 Token
  * @param {Object} data
  * @param {string} data.phone - 手机号
@@ -62,7 +76,7 @@ export const getUserProfile = () => {
  */
 export const verifySlider = (data) => {
   // 文档地址: POST /v1/auth/phone/verify-slider
-  return request("/auth/phone/verify-slider", "POST", data);
+  return request("/v1/auth/phone/verify-slider", "POST", data);
 };
 
 // ==========================================
@@ -112,4 +126,77 @@ export const updateContact = (contactId, data) => {
 export const deleteContact = (contactId) => {
   // 文档地址: DELETE /v1/contacts/:id
   return request(`/v1/contacts/${contactId}`, "DELETE");
+};
+
+
+// ==========================================
+// 🆕 行程报备模块 (Journey)
+// ==========================================
+
+/**
+ * 1. 获取行程列表
+ * 文档地址: GET /v1/journeys
+ */
+export const getJourneys = (params = {}) => {
+  return request("/v1/journeys", "GET", params);
+};
+
+/**
+ * 2. 创建行程报备
+ * 文档地址: POST /v1/journeys
+ */
+export const createJourney = (data) => {
+  return request("/v1/journeys", "POST", data);
+};
+
+/**
+ * 3. 更新行程报备
+ * 文档地址: PATCH /v1/journeys/{journey_id}
+ */
+export const updateJourney = (journeyId, data) => {
+  return request(`/v1/journeys/${journeyId}`, "PATCH", data);
+};
+
+/**
+ * 4. 完成行程（归来打卡）
+ * 文档地址: POST /v1/journeys/{journey_id}/complete
+ */
+export const completeJourney = (journeyId) => {
+  return request(`/v1/journeys/${journeyId}/complete`, "POST");
+};
+
+/**
+ * 5. 删除行程
+ * 文档地址: DELETE /v1/journeys/{journey_id} (假设)
+ */
+export const deleteJourney = (journeyId) => {
+  return request(`/v1/journeys/${journeyId}`, "DELETE");
+};
+
+// ==========================================
+// 平安打卡模块 (Peace Check-In)
+// ==========================================
+
+/**
+ * 1. 查询当天打卡状态
+ * 文档地址: GET /v1/check-ins/today
+ */
+export const getTodayCheckInStatus = () => {
+  return request("/v1/check-ins/today", "GET");
+};
+
+/**
+ * 2. 完成当日打卡
+ * 文档地址: POST /v1/check-ins/today/complete
+ */
+export const completeTodayCheckIn = () => {
+  return request("/v1/check-ins/today/complete", "POST");
+};
+/**
+ * 3. 查询打卡历史 (可选，用于历史记录页)
+ * 文档地址: GET /v1/check-ins/history
+ */
+export const getCheckInHistory = (params = {}) => {
+  // params: { from, to, status, limit, cursor }
+  return request("/v1/check-ins/history", "GET", params);
 };
