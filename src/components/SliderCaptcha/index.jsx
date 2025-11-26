@@ -104,7 +104,7 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
     loadCaptcha();
   };
 
-  if (!isVisible && !captchaData) return null;
+  if (!isVisible) return null;
 
   return (
     <View className="slider-captcha-mask">

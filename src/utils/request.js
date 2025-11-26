@@ -134,7 +134,7 @@ export const request = async (url, method = "GET", data = {}) => {
     // ---------------------------------------------------------
 
     // B1. 滑块兑换
-    if (url.includes('v1/auth/phone/verify-slider')) {
+    if (url.includes('/v1/auth/phone/verify-slider')) {
       return Promise.resolve({
         statusCode: 200,
         data: {
@@ -146,28 +146,57 @@ export const request = async (url, method = "GET", data = {}) => {
       });
     }
 
-    // B2. 发送验证码
-    if (url.includes('v1/auth/phone/send-captcha')) {
+   // 2. 模拟：发送验证码
+    if (url.includes('/auth/phone/send-captcha')) {
       return new Promise((resolve, reject) => {
         setTimeout(() => {
-          if (data.captcha_verify_param && data.captcha_verify_param.startsWith('mock_final_token')) {
-             resolve({ statusCode: 200, data: { message: "Mock: 发送成功 (滑块后)" } });
+          console.log('🔍 [Mock检查] 收到的参数:', data);
+
+          // 🛠️ 修复点 1：兼容两个字段名 (后端要 verify_token，前端旧代码可能传 captcha_verify_param)
+          const token = data.verify_token || data.captcha_verify_param;
+          
+          // 🛠️ 修复点 2：放宽 Token 内容校验
+          // 只要是字符串，且包含 "mock_" (兼容 mock_token_xxx 和 mock_final_token)，就认为通过
+          if (token && typeof token === 'string' && token.includes('mock_')) {
+             console.log('✅ [Mock] 验证通过，放行发送！Token:', token);
+             
+             // 可选：重置计数器，防止下次误判
+             // mockSmsCount = 0; 
+             
+             resolve({ 
+               statusCode: 200, 
+               data: { data: { message: "Mock: 验证码发送成功" } } 
+             });
              return;
           }
+
+          // 没带 Token 或 Token 不对，才去检查次数
           mockSmsCount++;
-          if (mockSmsCount > 10) {
-             reject({ statusCode: 429, data: { error: { code: "CAPTCHA_RATE_LIMITED", message: "Mock: 次数超限" } } });
-          } else if (mockSmsCount > 2) {
-             reject({ statusCode: 429, data: { error: { code: "VERIFICATION_SLIDER_REQUIRED" } } });
+          console.log(`🔢 [Mock] 第 ${mockSmsCount} 次请求，无有效Token`);
+
+          if (mockSmsCount > 2) {
+            console.log('⚠️ [Mock] 触发风控，拒绝请求');
+            reject({
+              statusCode: 429,
+              data: {
+                error: { 
+                  code: "VERIFICATION_SLIDER_REQUIRED", 
+                  message: "需要滑块验证" 
+                }
+              }
+            });
           } else {
-             resolve({ statusCode: 200, data: { message: "Mock: 发送成功" } });
+            resolve({ 
+              statusCode: 200, 
+              data: { data: { message: "Mock: 发送成功" } } 
+            });
           }
         }, 500);
       });
     }
 
     // B3. 登录
-    if (url.includes('/auth/phone/verify')) {
+    if (url.includes('/v1/auth/phone/verify')) {
       return Promise.resolve({
         statusCode: 200,
         data: {
@@ -181,7 +210,7 @@ export const request = async (url, method = "GET", data = {}) => {
     }
     
     // B4. 支付宝登录
-    if (url.includes('/auth/miniapp/alipay/exchange')) {
+    if (url.includes('/v1/auth/miniapp/alipay/exchange')) {
       return Promise.resolve({
         statusCode: 200,
         data: {
