@@ -1,0 +1,63 @@
+/* 假设你已在 app.scss 中设置了 page 的灰色背景 */
+
+.login-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100vh; // 占满整个屏幕
+  width: 100%;
+  padding: 32px;
+  gap: 40vh;
+  box-sizing: border-box;
+}
+
+
+/* 1. 上半部分：Logo 和 Slogan (垂直居中) */
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; // 垂直居中
+  align-items: center; // 水平居中
+  gap: 30px;
+}
+
+.logo-text {
+  margin-top: 15vh;
+  font-size: 80px;
+  color: #333; // (你需要根据你的暗色/亮色模式调整)
+}
+
+.slogan-text {
+  font-size: 30px;
+  color: #888;
+  margin-top: 8px;
+}
+
+/* 2. 底部：协议和按钮 */
+.footer-wrapper {
+  // (它会被 .content-wrapper 推到最下面)
+  width:80vw;
+
+}
+
+.agreement-text {
+  font-size: 30px;
+  color: #999;
+  line-height: 1.6;
+  
+  // text-align: center; // 文本居中
+  margin-bottom: 50px;
+}
+
+.agreement-link {
+  // (关键) 让它看起来像个链接
+  color: #007AFF; 
+  display: inline; // 保持行内
+}
+
+.login-button {
+  width:80vw;
+  border-radius: 24px;
+  // (你的按钮样式)
+}

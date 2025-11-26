@@ -50,14 +50,14 @@
 }
 .submit-button {
   width: 90vw; 
-  height: 120px;
+  height: 100px;
   /* 让行高等于高度，文字会自动垂直居中 */
-  line-height: 120px;
+  line-height: 100px;
   text-align: center;
   border-radius: 20px;
   background-color: v.$color-brand-primary;
   color: white;
-  font-size: 36px;
+  font-size: 35px;
   font-weight: bold;
   margin-bottom: 150px;
 }

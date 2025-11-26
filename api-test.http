@@ -1,0 +1,442 @@
+@baseUrl = http://100.72.218.19:8888
+@accessToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NjMzNzE2NDksImlhdCI6MTc2MzM2OTg0OSwidWlkIjoiMTk5MDM0MzUyNDE3MTc4MDA5NiJ9.JvWt8Zavmai4B8o5Rv3Izs36Eh-k-fHH8-PSWz3BO4A
+@refreshToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NjM5NzQ2NDksImlhdCI6MTc2MzM2OTg0OSwidHlwZSI6InJlZnJlc2giLCJ1aWQiOiIxOTkwMzQzNTI0MTcxNzgwMDk2In0.epz5dokoYM2ApgPyt_bmR7ej_QW8K4wL1M1UJe6aObI
+@userId =1989632932117090304
+@journeyId = 
+@taskId = 
+
+### ============================================
+### 1. 认证相关接口
+### ============================================
+
+### 1.1 支付宝授权换取（登录）
+POST {{baseUrl}}/v1/auth/miniapp/alipay/exchange
+Content-Type: application/json
+
+{
+  "auth_code": "1567",
+  "device": {
+    "platform": "ios",
+    "model": "iPhone16,2",
+    "app_version": "1.0.0"
+  }
+}
+
+
+
+### 1.2 发送验证码（首次，无需滑块）
+POST {{baseUrl}}/v1/auth/phone/send-captcha
+Content-Type: application/json
+
+{
+  "phone": "17301298467",
+  "scene": "register"
+}
+
+
+### 1.3 发送验证码（需要滑块验证）- 如果超过2次需要滑块验证
+POST {{baseUrl}}/v1/auth/phone/send-captcha
+Content-Type: application/json
+
+{
+  "phone": "13800000000",
+  "scene": "register",
+  "slider_token": "slider_token_from_frontend"
+}
+
+### 1.4 滑块验证 - 如果需要滑块验证，先调用这个
+POST {{baseUrl}}/v1/auth/phone/verify-slider
+Content-Type: application/json
+
+{
+  "phone": "13800000000",
+  "slider_token": "slider_token_from_frontend"
+}
+
+### 1.5 验证码验证并绑定手机号（需要登录）- ⭐ 第三步：验证验证码
+### ⚠️ 必须使用步骤 1.1 获取的 access_token，否则会返回 UNAUTHORIZED, 进入联系人环节
+POST {{baseUrl}}/v1/auth/phone/verify
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "phone": "17301298467",
+  "verify_code": "792295",
+  "scene": "register"
+}
+
+### 1.6 刷新访问令牌
+POST {{baseUrl}}/v1/auth/token/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "{{refreshToken}}"
+}
+
+# 目前存在的问题，直接删除会导致 priority 错误，但是优先级并不会重新排列
+
+### 2.1 获取用户状态和引导进度
+GET {{baseUrl}}/v1/users/me/status
+Authorization: Bearer {{accessToken}}
+
+### 2.2 获取用户资料
+GET {{baseUrl}}/v1/users/me
+Authorization: Bearer {{accessToken}}
+
+### 2.3 更新用户设置
+PUT {{baseUrl}}/v1/users/me/settings
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "daily_check_in_enabled": false,
+  "daily_check_in_deadline": "20:00:00",
+  "daily_check_in_grace_until": "21:00:00",
+  "journey_auto_notify": false,
+  "timezone": "Asia/Shanghai"
+}
+
+### 2.4 获取用户额度详情
+GET {{baseUrl}}/v1/users/me/quotas
+Authorization: Bearer {{accessToken}}
+
+### ============================================
+### 3. 紧急联系人相关接口
+### ============================================
+
+### 3.1 列表紧急联系人
+GET {{baseUrl}}/v1/contacts
+Authorization: Bearer {{accessToken}}
+
+### 3.2 创建紧急联系人（优先级 1）
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "妈妈",
+  "relationship": "Mother",
+  "phone": "13900000000",
+  "priority": 1
+}
+
+### 3.3 创建紧急联系人（优先级 2）
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "爸爸",
+  "relationship": "Father",
+  "phone": "13900000001",
+  "priority": 2
+}
+
+### 3.4 创建紧急联系人（优先级 3）
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "朋友",
+  "relationship": "Friend",
+  "phone": "13900000002",
+  "priority": 3
+}
+
+### 3.5 删除紧急联系人（按优先级）
+DELETE {{baseUrl}}/v1/contacts/2
+Authorization: Bearer {{accessToken}}
+
+
+### ============================================
+### 4. 平安打卡相关接口
+### ============================================
+
+### 4.1 查询当天打卡状态
+GET {{baseUrl}}/v1/check-ins/today
+Authorization: Bearer {{accessToken}}
+
+### 4.2 完成当日打卡
+POST {{baseUrl}}/v1/check-ins/today/complete
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 4.3 查询打卡历史（全部）
+GET {{baseUrl}}/v1/check-ins/history
+Authorization: Bearer {{accessToken}}
+
+### 4.4 查询打卡历史（带筛选条件）
+GET {{baseUrl}}/v1/check-ins/history?from=2025-01-01&to=2025-01-31&status=done&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 4.5 确认已知晓打卡提醒
+POST {{baseUrl}}/v1/check-ins/ack-reminder
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{}
+
+### ============================================
+### 5. 行程报备相关接口
+### ============================================
+
+### 5.1 查询行程列表（全部）
+GET {{baseUrl}}/v1/journeys
+Authorization: Bearer {{accessToken}}
+
+### 5.2 查询行程列表（进行中）
+GET {{baseUrl}}/v1/journeys?status=ongoing&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 5.3 查询行程列表（已结束）
+GET {{baseUrl}}/v1/journeys?status=ended&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 5.4 创建行程报备
+POST {{baseUrl}}/v1/journeys
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "川西徒步",
+  "expected_return_time": "2025-11-20T18:30:00+08:00",
+  "note": "与两位朋友，露营一晚"
+}
+
+### 5.5 查看行程详情
+GET {{baseUrl}}/v1/journeys/{{journeyId}}
+Authorization: Bearer {{accessToken}}
+
+### 5.6 更新行程
+PATCH {{baseUrl}}/v1/journeys/{{journeyId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "川西徒步（已更新）",
+  "expected_return_time": "2025-11-20T19:00:00+08:00",
+  "note": "更新后的备注"
+}
+
+### 5.7 完成行程（归来打卡）
+POST {{baseUrl}}/v1/journeys/{{journeyId}}/complete
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{}
+
+### 5.8 确认已知晓行程超时提醒
+POST {{baseUrl}}/v1/journeys/{{journeyId}}/ack-alert
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{}
+
+### 5.9 查询行程提醒执行状态
+GET {{baseUrl}}/v1/journeys/{{journeyId}}/alerts
+Authorization: Bearer {{accessToken}}
+
+### ============================================
+### 6. 通知任务相关接口
+### ============================================
+
+### 6.1 查询通知任务列表（全部）
+GET {{baseUrl}}/v1/notifications/tasks
+Authorization: Bearer {{accessToken}}
+
+### 6.2 查询通知任务列表（打卡提醒）
+GET {{baseUrl}}/v1/notifications/tasks?category=check_in_reminder&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 6.3 查询通知任务列表（行程提醒）
+GET {{baseUrl}}/v1/notifications/tasks?category=journey_reminder&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 6.4 查询通知任务列表（短信渠道）
+GET {{baseUrl}}/v1/notifications/tasks?channel=sms&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 6.5 查询通知任务列表（外呼渠道）
+GET {{baseUrl}}/v1/notifications/tasks?channel=voice&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 6.6 查询通知任务列表（成功状态）
+GET {{baseUrl}}/v1/notifications/tasks?status=success&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 6.7 查看通知任务详情
+GET {{baseUrl}}/v1/notifications/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
+
+### 6.8 确认已收到通知
+POST {{baseUrl}}/v1/notifications/ack
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "task_id": "{{taskId}}"
+}
+
+### ============================================
+### 7. 完整业务流程测试
+### ============================================
+
+### 流程 1：新用户注册流程
+### Step 1: 支付宝授权换取
+POST {{baseUrl}}/v1/auth/miniapp/alipay/exchange
+Content-Type: application/json
+
+{
+  "auth_code": "test_auth_code_001",
+  "device": {
+    "platform": "ios",
+    "model": "iPhone16,2",
+    "app_version": "1.0.0"
+  }
+}
+
+### Step 2: 发送验证码
+POST {{baseUrl}}/v1/auth/phone/send-captcha
+Content-Type: application/json
+
+{
+  "phone": "+8613800000000",
+  "scene": "register"
+}
+
+### Step 3: 验证码验证并绑定手机号（使用 Step 1 返回的 access_token）
+POST {{baseUrl}}/v1/auth/phone/verify
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "phone": "+8613800000000",
+  "verify_code": "123456",
+  "scene": "register"
+}
+
+### Step 4: 添加第一个紧急联系人（完成引导）
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "妈妈",
+  "relationship": "Mother",
+  "phone": "+8613900000000",
+  "priority": 1
+}
+
+### Step 5: 开启平安打卡功能
+PUT {{baseUrl}}/v1/users/me/settings
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "daily_check_in_enabled": true,
+  "daily_check_in_deadline": "20:00:00",
+  "daily_check_in_grace_until": "21:00:00",
+  "timezone": "Asia/Shanghai"
+}
+
+### 流程 2：日常使用流程
+### Step 1: 查看当天打卡状态
+GET {{baseUrl}}/v1/check-ins/today
+Authorization: Bearer {{accessToken}}
+
+### Step 2: 完成打卡
+POST {{baseUrl}}/v1/check-ins/today/complete
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+### Step 3: 创建行程报备
+POST {{baseUrl}}/v1/journeys
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "周末爬山",
+  "expected_return_time": "2025-11-16T18:00:00+08:00",
+  "note": "和朋友一起"
+}
+
+### Step 4: 查看行程列表
+GET {{baseUrl}}/v1/journeys?status=ongoing
+Authorization: Bearer {{accessToken}}
+
+### Step 5: 行程归来，完成行程
+POST {{baseUrl}}/v1/journeys/{{journeyId}}/complete
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+### ============================================
+### 8. 错误场景测试
+### ============================================
+
+### 8.1 未授权访问（缺少 token）
+GET {{baseUrl}}/v1/users/me
+
+### 8.2 无效的 token
+GET {{baseUrl}}/v1/users/me
+Authorization: Bearer invalid_token_here
+
+### 8.3 过期的 token（需要先获取一个 token，等待 30 分钟后测试）
+GET {{baseUrl}}/v1/users/me
+Authorization: Bearer expired_token_here
+
+### 8.4 无效的手机号格式
+POST {{baseUrl}}/v1/auth/phone/send-captcha
+Content-Type: application/json
+
+{
+  "phone": "13800000000",
+  "scene": "register"
+}
+
+### 8.5 验证码发送频率超限（连续发送 3 次以上）
+POST {{baseUrl}}/v1/auth/phone/send-captcha
+Content-Type: application/json
+
+{
+  "phone": "+8613800000000",
+  "scene": "register"
+}
+
+### 8.6 创建联系人时优先级冲突
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "测试",
+  "relationship": "Other",
+  "phone": "+8613900000003",
+  "priority": 1
+}
+
+### 8.7 创建超过 3 个联系人
+POST {{baseUrl}}/v1/contacts
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "display_name": "第四个联系人",
+  "relationship": "Other",
+  "phone": "+8613900000004",
+  "priority": 4
+}
+
+### 8.8 删除最后一个联系人（应该失败）
+DELETE {{baseUrl}}/v1/contacts/1
+Authorization: Bearer {{accessToken}}
+
+### ============================================
+### 9. 性能测试（可选）
+### ============================================
+
+### 9.1 并发查询用户资料（需要配合工具如 Apache Bench）
+### ab -n 1000 -c 10 -H "Authorization: Bearer {{accessToken}}" http://localhost:8888/v1/users/me
+
+### 9.2 并发完成打卡（需要配合工具）
+### ab -n 100 -c 5 -p checkin.json -T application/json -H "Authorization: Bearer {{accessToken}}" http://localhost:8888/v1/check-ins/today/complete

@@ -19,7 +19,7 @@
   background-position: 100% 0; 
 
   // ‼️ 关键 3: 动画过渡
-  transition: background-position 600ms linear;
+  transition: background-position 800ms linear;
   
   // ‼️ 关键 4: 确保文字在最上层
   & > * {
@@ -112,7 +112,7 @@
 .checkin-button.completed.is-celebrating {
   
   // 播放动画，持续 0.6 秒 (600ms)，让抖动更充分
-  animation: celebration-jiggle-glow 600ms ease-out;
+  animation: celebration-jiggle-glow 1000ms ease-out;
   
   // 关键: 确保动画只播放一次，并停留在最后一帧
   animation-fill-mode: forwards;

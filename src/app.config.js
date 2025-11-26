@@ -6,8 +6,14 @@ export default defineAppConfig({
     'pages/register-contact/index',
     'pages/contacts/index',
     'pages/itinerary/index',
-    'pages/profile/index'
+    'pages/profile/index',
+    'pages/agreement/index',
+    'pages/login/index',
+    'pages/queue/index',
+    'pages/captcha/index'
+
   ],
+
   permission: {
     'scope.phoneNumber': {
       desc: '用于快速登录/注册' // 这句话会显示在授权弹窗上

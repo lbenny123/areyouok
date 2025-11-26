@@ -34,7 +34,6 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
   const [remainingMs, setRemainingMs] = useState(0)
   const [isLongPressing, setIsLongPressing] = useState(false)
   
-  // ‼️ 关键 1: (加回来了) 庆祝动画的状态
   const [celebrated, setCelebrated] = useState(false)
 
   const timerRef = useRef(null)
@@ -47,15 +46,14 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
     const updateRemaining = () => {
       const diff = targetTime - Date.now()
       setRemainingMs(diff)
-      // (新增) 当 diff <= 0 时，我们要清除计时器
+
       if (diff <= 0) {
         clearInterval(timer)
       }
     }
     
-    updateRemaining() // 立即执行一次
-    
-    // ‼️ 关键修复：从 60000 改为 1000 (每秒刷新)
+    updateRemaining() 
+
     const timer = setInterval(updateRemaining, 1000) 
     
     return () => {
@@ -66,12 +64,10 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
     }
   }, [returnTime])
 
-  // ... (状态判断逻辑不变) ...
   const isCompleted = hasCheckedIn 
   const isPending = remainingMs > 0 && !isCompleted 
   const isOverdue = remainingMs <= 0 && !isCompleted 
 
-  // ... (clearPressTimer 函数不变) ...
   const clearPressTimer = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current)
@@ -87,19 +83,17 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
     setIsLongPressing(true)
     clearPressTimer()
     
-    // (你把蓄力时间改成了 600ms，这很好)
     timerRef.current = setTimeout(() => {
       longPressTriggered.current = true 
       setIsLongPressing(false)
       
       Taro.vibrateShort()
       onCheckIn() 
-      Taro.showToast({ title: '打卡成功！', icon: 'success', duration: 1500 })
+    //   Taro.showToast({ title: '打卡成功！', icon: 'success', duration: 1500 })
       
-      // ‼️ 关键 2: (加回来了) 触发庆祝动画
       setCelebrated(true)
       
-    }, 600)
+    }, 800)
   }
   
   // ... (handleTouchEnd 和 handleTouchMove 不变) ...
@@ -109,7 +103,7 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
     setIsLongPressing(false)
     if (longPressTriggered.current === false) {
       if (isPending || isOverdue) {
-        Taro.showToast({ title: '请长按按钮确认安全', icon: 'none' })
+        Taro.showToast({ title: '请长按进行打卡', icon: 'none' })
       }
     }
   }
@@ -125,7 +119,7 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
   let buttonClass = 'checkin-button'
   
   if (isCompleted) {
-    buttonText = '已结束'
+    buttonText = '已完成'
     buttonClass += ' completed'
   } else if (isOverdue) {
     buttonText = '归来打卡 (已超时)'
@@ -156,7 +150,7 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
       onTouchMove={handleTouchMove}
       
       hoverClass='none'
-      hoverStayTime={600} // 你的 600ms
+      hoverStayTime={800}   
     >
       <Text>{buttonText}</Text>
     </View>

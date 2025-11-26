@@ -1,35 +1,68 @@
 @use "../../styles/variables" as v;
 /* 行程报备页 根容器 */
 .page-container {
-  // 确保页面至少有 100% 屏幕高度
-  // (我们假设你已在 app.scss 中设置了全局页面背景色)
   min-height: 100vh;
- 
-  // 页面左右留白，让卡片不要贴边
-  padding: 16px;
   box-sizing: border-box; 
-    // 使用 Flexbox 布局，让内容垂直排列并靠上对齐
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
+  background-color: #f7f7f7; // (推荐) 统一页面背景色
 
+  // ⬇️⬇️ (这是你必须添加的“关键”代码) ⬇️⬇️
+  // 必须设置 position: relative，
+  // 这样 CheckInOverlay 组件的 'position: absolute' 才能找到“锚点”
+  position: relative; 
+  
+  // --- 以下是你自己的 Flex 布局 (非常好，已保留) ---
+  padding: 0 16px 16px 16px; // (来自你的代码)
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
 }
 
-/* 卡片列表容器 */
+/* 2. (新增) “今天已经平安打卡” 的提示条 */
+// (你的 JS 里用到了 showCheckedInBanner, 所以必须有这个样式)
+.peace-checkin-banner {
+  top: 0;   // 2. 贴在屏幕顶部
+  left: 0;  // 3. 贴在屏幕左侧
+  width: 100vw; // 4. 宽度 100%
+
+  
+  // 6. (新增) 添加阴影，增强“悬浮”感
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  // --- (保留你的样式) ---
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background-color: #cbf2d2;
+ 
+  box-sizing: border-box;
+  margin-bottom: 20px;
+}
+.icon-damuzhi {
+  font-size: 56px;
+  margin-right: 19vw;
+  margin-left: 50px;
+}
+.success-text {
+   font-size: 40px;
+  font-weight: 500;
+  color: #1c1c1c;
+  margin-left: 60px;
+}
+
+/* 3. 卡片列表容器 (来自你的代码，非常好) */
 .card-list {
-   margin-top: 20px;
-   width: 93vw;
+  // margin-top: 20px; (已删除，因为 banner 会自动撑开)
+  width: 93vw;
   display: flex;
   flex-direction: column;
   
-  /* 自动在所有卡片之间增加 12px 的垂直间距 */
+  /* (来自你的代码) 自动在所有卡片之间增加 20px 的垂直间距 */
   gap: 20px;
   
-  /* (重要) 
-     为底部的“自定义 Tab Bar” 留出空间，
-     防止列表的最后一张卡片被 Tab Bar 遮住。
-     这个值你需要根据你 Tab Bar 的实际高度来调整。
+  /* (来自你的代码) 
+   为底部的“自定义 Tab Bar” 留出空间 (非常好)
   */
   padding-bottom: 100px; 
 }

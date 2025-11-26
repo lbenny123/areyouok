@@ -1,86 +1,108 @@
-import { useState } from 'react'
-import { View, Text } from '@tarojs/components'
+// src/pages/check-in/index.jsx
+
+import React, { useState, useEffect } from 'react'
+import { View, Text, Lottie } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import CheckInButton from '../../components/CheckInButton'
 import './index.scss'
 
-/**
- * 格式化 Date 对象为 'YYYY/MM/DD HH:MM' 字符串
- * @param {Date} date - Date 对象
- * @returns {string}
- */
-const formatLocalDate = (date) => {
-  const year = date.getFullYear()
-  const month = (date.getMonth() + 1).toString().padStart(2, '0')
-  const day = date.getDate().toString().padStart(2, '0')
-  const hour = date.getHours().toString().padStart(2, '0')
-  const minute = date.getMinutes().toString().padStart(2, '0')
-  
-  // 关键：使用 YYYY/MM/DD HH:MM 格式
-  // 这会被 new Date() 正确解析为本地时间
-  return `${year}/${month}/${day} ${hour}:${minute}`
-}
+// 1. 替换成你的“打卡成功”Lottie JSON
+// 提醒：这个域名 'lottie.host' 必须加入你的服务器白名单！
+const LOTTIE_SUCCESS_PATH = 'https://lottie.host/2b210db2-883b-43fe-a294-115ac7760b4e/slzUXWGmMh.json'
 
-/**
- * CheckInButton 简单测试页面 (已修复 Bug)
- */
-export default function CheckinTestPage() {
-  
-  // --- 1. 准备 3 种状态 (使用新的 formatLocalDate) ---
-  
-  // 状态 A: “未结束” (Pending)
-  // 模拟一个 1 小时后的本地时间
-  const futureDate = new Date(2025, 10, 7, 2, 0, 0)
-  const futureTime = formatLocalDate(futureDate)
-  
-  const [isCheckedInA, setIsCheckedInA] = useState(false)
+// 2. 动画播放完毕后，等待 2 秒 (2000 毫秒)
+const REDIRECT_WAIT_TIME = 2000 
 
-  // 状态 B: “已超时” (Overdue)
-  // 模拟一个 1 小时前的本地时间
-  const pastDate = new Date(Date.now() - 3600 * 1000)
-  const pastTime = formatLocalDate(pastDate)
+// 3. 最终跳转的页面
+const REDIRECT_PAGE = '/pages/itinerary/index' 
+const TEXT_APPEAR_DELAY = 500
+export default function CheckInPage() {
   
-  const [isCheckedInB, setIsCheckedInB] = useState(false)
-  
-  // 状态 C: “已结束” (Completed)
-  // (使用 pastTime，并设置 hasCheckedIn={true})
+  // 状态： 'checking' (打卡中) | 'success' (打卡成功)
+  // (已从 .tsx 转换为 .jsx: 去掉了 TypeScript 类型)
+  const [status, setStatus] = useState('checking')
+  const [showText, setShowText] = useState(false)
 
+  // 4. 'useEffect' 会在页面加载时自动运行一次
+  useEffect(() => {
+    
+    // --- 模拟“自动打卡”API ---
+    console.log('开始自动打卡...')
+    // (在这里写你真实的 Taro.request 打卡 API)
+    // 我们用 setTimeout 模拟 1.5 秒的网络请求
+    const checkInTimer = setTimeout(() => {
+      console.log('打卡 API 成功！')
+      
+      // 5. 当 API 成功后，更新状态
+      setStatus('success') 
+      
+    }, 1500); // 模拟 1.5 秒的打卡时间
+    
+    return () => {
+      clearTimeout(checkInTimer);
+    }
+  }, []) 
+  useEffect(() => {
+    let textTimer = null;
+    
+    if (status === 'success') {
+      textTimer = setTimeout(() => {
+        console.log('显示打卡成功文字');
+        setShowText(true);
+      }, TEXT_APPEAR_DELAY); // 0.5 秒后
+    }
+    
+    return () => {
+      // 清除定时器
+      if (textTimer) {
+        clearTimeout(textTimer);
+      }
+    }
+  }, [status])
+
+  // 6. Lottie 动画播放结束时，Taro 会调用这个函数
+  const handleAnimationEnd = () => {
+    console.log('Lottie 动画播放完毕。')
+    
+    // 7. 开始“停留几秒”的等待
+    setTimeout(() => {
+      console.log('等待结束，跳转到行程报备页...')
+    
+      Taro.redirectTo({
+            url: '/pages/itinerary/index'
+          })
+      
+    }, REDIRECT_WAIT_TIME); // 等待 2 秒
+  }
 
   return (
-    <View className='test-container'>
-      <Text className='header'>CheckInButton 状态测试</Text>
-
-      {/* --- 1. 测试“未结束”状态 --- */}
-      <View className='test-case'>
-        <Text className='case-label'>状态 1：未结束 (可长按)</Text>
-        <CheckInButton
-          returnTime={futureTime} // 传入 "2025/11/06 02:41" (本地)
-          hasCheckedIn={isCheckedInA}
-          onCheckIn={() => setIsCheckedInA(true)} 
-        />
-      </View>
+    // 'check-in-page' 样式会把所有内容居中并偏上
+    <View className='check-in-page'>
       
-      {/* --- 2. 测试“已超时”状态 --- */}
-      <View className='test-case'>
-        <Text className='case-label'>状态 2：已超时 (可长按)</Text>
-        <CheckInButton
-          returnTime={pastTime} // 传入 "2025/11/06 00:41" (本地)
-          hasCheckedIn={isCheckedInB}
-          onCheckIn={() => setIsCheckedInB(true)} 
-        />
-      </View>
+      {/* 状态一：打卡中... */}
+      {status === 'checking' && (
+        <Text className='status-text'>打卡中...</Text>
+      )}
       
-      {/* --- 3. 测试“已结束”状态 --- */}
-      <View className='test-case'>
-        <Text className='case-label'>状态 3：已结束 (不可点)</Text>
-        <CheckInButton
-          returnTime={pastTime}
-          hasCheckedIn={true} // 关键：写死为 true
-          onCheckIn={() => {}} 
-        />
-      </View>
-
-      <Text className='info-text'>*长按 0.5s 触发打卡*</Text>
+      {/* 状态二：打卡成功 */}
+      {status === 'success' && (
+        <>
+          <Lottie
+            className='success-lottie'
+            path={LOTTIE_SUCCESS_PATH}
+            autoplay={true}      // 自动播放
+            repeatCount={0}      // 0 = 只播放一次
+            onAnimationEnd={handleAnimationEnd} // 播放完毕时调用函数
+            speed={1.5}
+          />
+          
+          {/* “打卡成功”的文字，会和 Lottie 一起出现 */}
+          {/* 'success-text' 样式会给它一个淡入动画 */}
+          <Text className={showText ? 'success-text visible' : 'success-text'}>
+            平安打卡成功!
+          </Text>
+        </>
+      )}
+      
     </View>
   )
 }

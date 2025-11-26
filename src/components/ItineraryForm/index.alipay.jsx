@@ -149,7 +149,7 @@ export default function ItineraryForm({
   };
 
   return (
-    // 1. 遮罩层：控制显示/隐藏，并绑定 onClose
+
     <View 
       className={`form-overlay ${isOpen ? 'open' : ''}`}
       onClick={onClose}
@@ -158,9 +158,6 @@ export default function ItineraryForm({
       <View className='form-content' onClick={stopPropagation}>
         
         {/* --- 3. 表单项：行程名称 --- */}
-        {/* * 这是“行程名称”的“根” View。
-          * 它应该包含 "form-group" 类。
-        */}
            <View className='form-label-header'>
             <Text className='form-label'>行程名称</Text>
 
@@ -168,13 +165,13 @@ export default function ItineraryForm({
   isEditMode ? (
     // 修改模式：显示删除图标
     <View className='delete-icon-wrapper' onClick={handleDeletePopup}>
-      {/* 1. 使用 Iconfont 类名：iconfont + icon-shanchu */}
+
       <View className='iconfont icon-delete' /> 
     </View>
   ) : (
-    // 新建模式：显示提示图标
+
     <View className='info-icon-wrapper' onClick={handleInfoPopup}>
-      {/* 2. 使用 Iconfont 类名：iconfont + icon-info */}
+
       <View className='iconfont icon-info' />
     </View>
   )
@@ -184,10 +181,6 @@ export default function ItineraryForm({
         <View className={`form-group ${nameError ? 'error' : ''}`}>
           
           {/* 标签 + 右上角图标 (Info or Delete) */}
-       
-          {/* Input 应该在 form-label-header 的“外面”，
-             但仍然在 form-group 的“里面” 
-          */}
           <Input 
             className='form-input '
             placeholder='珠穆朗玛峰登顶' //
@@ -196,16 +189,10 @@ export default function ItineraryForm({
             maxlength={20} //
           />
           {nameError && <Text className='error-text'>请输入1-20个字符</Text>}
-
-        {/* * 关键错误在这里！
-          * “行程名称”的 </View> 应该在这里“关闭”。
-        */}
         </View> 
 
         {/* --- 4. 表单项：归来时间 --- */}
-        {/* * “归来时间”是一个“新”的、“独立”的 View。
-          * 它不应该被包在“行程名称”里面。
-        */}
+     
         <View className={`form-group ${timeError ? 'error' : ''}`}>
           <Text className='form-label'>归来时间</Text>
           {/* 使用 View 模拟输入框，点击时唤起 API */}
@@ -221,8 +208,7 @@ export default function ItineraryForm({
         </View>
 
         {/* --- 5. 表单项：其他备注 --- */}
-        {/* * “其他备注”也是一个“新”的、“独立”的 View。
-        */}
+
         <View className={`form-group ${remarksError ? 'error' : ''}`}>
           <Text className='form-label'>其他备注 (可选)</Text>
           <Textarea
@@ -239,18 +225,15 @@ export default function ItineraryForm({
         </View>
 
         {/* --- 6. 提交按钮 --- */}
-        {/* * “提交按钮”也是一个“独立”的元素。
-        */}
+    
         <Button className='save-button' type='primary' onClick={handleSave}>
           {isEditMode ? '修改出行报备' : '创建新的出行报备'} 
          
         </Button>
 
-      {/* * 这是 .form-content 的结束标签
-      */}
+
       </View>
-    {/* * 这是 .form-overlay 的结束标签
-    */}
+  
     </View>
   );
 } // 这是你函数 export default function ... 的结束 }

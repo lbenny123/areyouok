@@ -1,0 +1,126 @@
+/* 架构层：【宿主层 (CSS)】 */
+
+/* 1. 遮罩层 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 2. 内容框 */
+.modal-content {
+  width: 90%;
+  max-width: 500px;
+  background: #FFFFFF;
+  overflow: hidden;
+  padding: 10px;
+  animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 3. 标题 */
+.modal-title {
+  display: block;
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+  padding: 16px;
+  padding-bottom: 0;
+}
+
+/* 4. 内容 */
+.modal-body {
+  padding: 40px 40px 10px 40px;
+  font-size: 30px;
+  color: #333;
+  line-height: 1.6;
+}
+.modal-text-line {
+  display: block; // 确保 \n 换行符生效
+  text-align: center; //
+}
+
+/* 5. 底部按钮区 */
+.modal-footer {
+  display: flex;
+  
+  // (新增) 在按钮周围增加一些留白
+  padding: 20px;
+  
+  // (新增) 让按钮之间有空隙
+  gap: 20px; 
+  
+}
+
+/* 6. 按钮统一样式 (已修改) */
+.modal-button {
+  flex: 1; // 两个按钮平分空间
+  padding: 15px; // 按钮的内边距
+  font-size: 30px;
+  font-weight: 500;
+  text-align: center;
+  height: 50px;
+  line-height: 50px;
+  
+  // (新增) 关键：圆角
+  border-radius: 16px; 
+  
+  // (删除) 删掉按钮之间的分割线
+  // &:not(:first-child) {
+  //   border-left: 1px solid #F0F0F0;
+  // }
+  
+  // (新增) 默认的点击反馈
+  transition: opacity 0.2s;
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+/* 7. (修改) "取消" 按钮样式 */
+.button-cancel {
+  // 对应设计图的“取消”
+  color: #007AFF; 
+  background-color: #E8F3FF; // 非常淡的蓝色背景
+}
+
+/* 8. (修改) "危险" (确认删除) 按钮样式 */
+.button-danger {
+  // 对应设计图的“确认”
+  color: #FFFFFF; // 白色文字
+  background-color: #ED6B66; // 柔和的红色背景
+}
+
+/* 9. (修改) "主要" (联系我们) 按钮样式 */
+.button-primary {
+  // 对应“联系我们”的“确认”
+  color: #FFFFFF;
+  background-color: #007AFF; // 标准蓝色背景
+}
+
+/* 10. (修改) 长按蓄力动画 */
+.longpressing {
+  transition: background-color 0.3s, transform 0.3s;
+  transform: scale(0.98); // 增加一个缩小动画
+  
+  &.button-danger {
+    background-color: darken(#ED6B66, 10%); // 红色变深
+  }
+}

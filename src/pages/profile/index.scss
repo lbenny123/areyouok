@@ -1,66 +1,87 @@
 /* 假设你已在 app.scss 中设置了 page 的灰色背景 */
 
 .profile-container {
-  padding: 16px;
   box-sizing: border-box;
+  padding: 50px 80px 154px 80px;
+  height: 100vh;
+  font-size:45px;
+  
 }
 
 /* 1. 顶部用户信息卡片 */
 .user-info-card {
   display: flex;
   align-items: center;
+  height: 175px;
+  gap: 30px;
   padding: 20px;
-  background: #FFFFFF;
   border-radius: 12px;
-  margin-bottom: 16px;
+  margin-bottom:70px;
 }
 
 .avatar {
-  width: 60px;
-  height: 60px;
+  width: 175px;
+  height: 175px;
+  border: 2px solid #000000;
   border-radius: 50%;
-  background: #F0F0F0;
   display: flex;
   justify-content: center;
   align-items: center;
   margin-right: 16px;
   
   .iconfont {
-    font-size: 32px;
-    color: #888;
+    color: #000000;
+    font-size: 120px;
   }
 }
 
 .username {
-  font-size: 20px;
   font-weight: bold;
 }
 
 /* 2. 功能列表组 (白色卡片) */
+
 .options-group {
-  background: #FFFFFF;
   border-radius: 12px;
   margin-bottom: 16px;
+  margin-left: 35px;
+  width: 85%;
   
   // 组内的每一行
   .option-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
     padding: 16px;
-    
-    // 添加分割线
-    border-bottom: 1px solid #F0F0F0;
+    margin-bottom: 30px;    
     
     // 组里的最后一行，去掉分割线
     &:last-child {
       border-bottom: none;
     }
   }
+  .option-switch {
+    // 调整开关大小
+    transform: scale(1);
+  }
+
 }
+.option-left {
+
+  display:flex;
+  align-items: center;
+  gap:15px;
+
+
+}
+.iconfont {
+    color: #333;
+    font-size: 45px;
+  }
+  
 
 .option-label {
-  font-size: 16px;
   color: #333;
 }
 
@@ -69,19 +90,11 @@
   color: #FF4D4F;
 }
 
-.option-right {
-  display: flex;
-  align-items: center;
-  gap: 8px; // 元素间隔
-  
-  .iconfont {
-    font-size: 16px;
-    color: #AAAAAA;
-  }
+
   
   .option-switch {
     // 支付宝小程序的 Switch 默认尺寸可能较大，
     // 可以用 transform 缩放
-    transform: scale(0.8);
+    transform: scale(1.1);
+    color:#007AFF
   }
-}

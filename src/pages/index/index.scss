@@ -1,36 +1,87 @@
-/* 测试页面的基础样式 */
-.test-container {
-  padding: 30px;
-  box-sizing: border-box;
+// src/pages/check-in/index.scss
+
+// 1. 定义一个淡入动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px); // 从下面一点点浮上来
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 2. 页面根容器
+.check-in-overlay {
+  // ⬇️ (关键) 把这个组件变成“浮层”
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  z-index: 999;
+  
+  // (以下是你之前的居中和淡出样式)
   display: flex;
   flex-direction: column;
-  gap: 20px; // 自动在每个测试用例之间增加间距
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 15vh;
+  box-sizing: border-box;
+  
+  opacity: 1;
+  transition: opacity 0.5s ease-out; // 0.5 秒淡出
 }
 
-.header {
-  font-size: 30px;
-  font-weight: bold;
-  color: #333;
+// ⬇️ (新) 这是淡出的状态
+.check-in-overlay.fading-out {
+  opacity: 0;
 }
 
-/* 每个测试用例的容器 */
-.test-case {
-  padding: 15px;
-  width:80vw;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
-  background: #FFFFFF;
+
+.success-lottie {
+  width: 90vw;
+  height:50vh;
 }
 
-.case-label {
-  display: block;
-  color: #666;
-  margin-bottom: 12px;
+
+.status-text {
+  font-size: 50px;
+  color: #888;
+}
+.check-in-overlay {
+  // ⬇️ (关键) 把这个组件变成“浮层”
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  z-index: 999;
+  
+  // (以下是你之前的居中和淡出样式)
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 15vh;
+  box-sizing: border-box;
+  
+  opacity: 1;
+  transition: opacity 0.5s ease-out; // 0.5 秒淡出
 }
 
-.info-text {
-  display: block;
-  text-align: center;
-  margin-top: 15px;
-  color: #999;
+// ⬇️ (新) 这是淡出的状态
+.check-in-overlay.fading-out {
+  opacity: 0;
+}
+
+// 6. (新) 当 .success-text 拥有 .visible 类时
+// (这个 .visible 类是 JS 在 0.5 秒后添加的)
+.success-text.visible {
+  // 触发过渡：变为不透明，并回到原位
+  opacity: 1;
+  transform: translateY(0);
 }

@@ -4,17 +4,20 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  
-  // (重要) 留出“凸起”按钮的“溢出”空间
-  // (假设按钮高120px, tabBar高100px, 凸起40px)
   height: 200px; 
   
-  // (重要) 确保它在最上层
-  z-index: 1000;
+  //确保它在最上层
+   z-index: 1000;
   
   // (重要) 默认情况下，容器本身不接收点击，
   // 只有里面的按钮接收点击，防止遮挡页面内容
   pointer-events: none;
+  transition: transform 0.3s ease-in-out;
+  &.hidden {
+    // 关键：将整个容器向下推 100%，让它滑出屏幕
+    // (注意：推 100% 是指推它自身的高度)
+    transform: translateY(100%); 
+  }
 }
 
 /* 2. 灰色横线和白色背景的“包装器” */
@@ -24,9 +27,8 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 125px; 
+  height: 135px; 
   background: #FFFFFF;
-  border: 2px solid #000000;
   
   // (重要) 恢复它的点击事件
   pointer-events: auto;
@@ -34,6 +36,8 @@
   // (重要) 用 Flex 布局来放 3 个按钮
   display: flex;
   align-items: center;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  // border:2px solid #000000;
 }
 
 /* 3. “行程”和“我的”按钮 */
@@ -44,7 +48,7 @@
   align-items: center;
   
   .iconfont {
-    font-size: 60px; // 图标大小
+    font-size:70px; // 图标大小
     color: #000000; // 未选中颜色
   }
   
@@ -58,17 +62,18 @@
 
 .plus-button-wrapper {
   // 宽度等于凸起按钮的宽度
-  width: 125px;
+  width: 135px;
   height: 100%;
   
   // (重要) 用来定位“+”按钮
   position: relative;
+  
 }
 
 /* 5. (关键) “+”号按钮本身 */
 .plus-button {
-  width: 125px;
-  height: 125px;
+  width: 135px;
+  height: 135px;
   background: #007AFF; // 你的主题色
   border-radius: 50%; // 圆形
   box-shadow: 0 4px 10px rgba(0, 122, 255, 0.4);
@@ -86,7 +91,7 @@
   top: -60px; // 向上“凸起”40px
   
   .iconfont {
-    font-size: 60px;
+    font-size: 70px;
     color: #FFFFFF;
   }
 }
