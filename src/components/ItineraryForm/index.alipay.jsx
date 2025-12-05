@@ -56,33 +56,43 @@ export default function ItineraryForm({
 
   // --- 4. 校验与保存 ---
   const handleSave = () => {
+
+    // 📊 [新增埋点] 记录用户点击了保存按钮（不管成不成功）
+    if (Taro.uma) Taro.uma.trackEvent('trip_save_click', { mode: isEditMode ? 'edit' : 'create' });
     // 重置所有错误状态
     setNameError(false);
     setTimeError(false);
     setRemarksError(false);
 
     let isValid = true;
-
+    let errorField = '';
     // 校验：行程名称 (必填, 1-20字符)
     if (name.trim() === '' || name.length > 20) {
+      errorField = 'name';
       setNameError(true);
       isValid = false;
     }
 
     // 校验：归来时间 (必填)
     if (returnTime === '') {
+      if (!errorField) errorField = 'return_time';
       setTimeError(true);
       isValid = false;
+
     }
 
     // 校验：其他备注 (100字符内)
     if (remarks.length > 100) {
-      remarksError(true);
+      if (!errorField) errorField = 'remarks';
+      setRemarksError(true);
       isValid = false;
     }
-
-    // 如果校验失败，显示红框并提示
     if (!isValid) {
+      // 📊 [新增埋点] 记录用户校验失败的字段
+     if (Taro.uma) {
+        Taro.uma.trackEvent('trip_input_validate_fail', { field: errorField });
+      }
+
       Taro.showToast({ title: '请检查输入内容', icon: 'none' });
       return; // 停止执行
     }
@@ -116,6 +126,11 @@ export default function ItineraryForm({
 
   // 点击“提示”图标 (新建模式)
   const handleInfoPopup = () => {
+
+     // 📊 [埋点] 记录用户点击了提示图标
+     if (Taro.uma) {
+            Taro.uma.trackEvent('trip_click_info');
+          }
     Taro.showModal({
       title: '提示',
       content:
@@ -135,6 +150,9 @@ export default function ItineraryForm({
       }】`,
       success: (res) => {
         if (res.confirm) {
+          
+          // 📊 [埋点] 记录用户确认删除
+          if (Taro.uma) Taro.uma.trackEvent('trip_delete_confirm');
           // 点击了“确认”
           onDelete(); // 调用父组件的删除方法
         }

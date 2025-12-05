@@ -1,46 +1,143 @@
 import { useState } from 'react'
 import { View, Text, Switch } from '@tarojs/components'
-import Taro from '@tarojs/taro'
+import Taro, { useDidShow } from '@tarojs/taro'
 import './index.scss'
 
 import CustomModal from '../../components/CustomModal'
 import CustomTabBar from '../../customize-tab-bar'
 
+// 1. 引入 API 接口
+import { 
+  getUserProfile, 
+  updateSettings, // 注意：确保你在 api.js 导出了这个名字，对应 PUT /v1/users/me/settings
+  deleteUser 
+} from '../../services/api'
 
 export default function ProfilePage() {
   
   // --- 1. 页面状态 ---
+  
+  // 用户信息状态
+  const [userInfo, setUserInfo] = useState({
+    nickname: '加载中...', // 初始占位符
+    phone: ''
+  })
+
+  // 剩余次数状态
+  const [remainingCalls, setRemainingCalls] = useState(0)
+
   // 平安打卡开关的状态
   const [peaceCheckIn, setPeaceCheckIn] = useState(false) 
-  // TODO: (未来) 这些值应该从全局状态或 Taro.storage 获取
-  const userName = '用户名用户名'
-  const remainingCalls = 10
+  
+  // 版本号 (静态)
   const version = 'V0.0.1'
 
-// --- ⬇️ 2. (新增) 弹窗的“开关”状态 ---
+  // --- 弹窗状态 ---
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
   
-  // --- 2. 事件处理器 ---
-  
-  // --- 2. 事件处理器 ---
+  // --- 2. 数据加载逻辑 ---
 
-  // A. 跳转到“紧急联系人设置”页
+  // 每次页面显示时获取最新数据
+  useDidShow(() => {
+    loadProfileData()
+  })
+
+  const loadProfileData = async () => {
+    try {
+      const res = await getUserProfile()
+      // 根据之前的文档截图，数据结构应该是 res.data.data
+      const data = res.data.data || {}
+      
+      // A. 设置用户信息 (优先显示昵称，没有则显示脱敏手机号)
+      setUserInfo({
+        nickname: data.nickname || data.phone?.number_masked || '用户',
+        phone: data.phone?.number_masked
+      })
+
+      // B. 设置剩余次数 (取 voice_balance)
+      if (data.quotas) {
+        setRemainingCalls(data.quotas.voice_balance || 0)
+      }
+
+      // C. 设置平安打卡开关
+      if (data.settings) {
+        setPeaceCheckIn(data.settings.daily_check_in_enabled)
+      }
+
+    } catch (error) {
+      console.error('加载用户信息失败', error)
+      // 可以选择是否提示用户，或者静默失败
+    }
+  }
+  
+  // --- 3. 事件处理器 ---
+
+  // A. 切换平安打卡开关 (带乐观更新)
+  const handleTogglePeace = async (e) => {
+    const newValue = e.detail.value
+    
+    // 1. 乐观更新：先改变 UI，让用户觉得响应很快
+    setPeaceCheckIn(newValue)
+
+    try {
+      // 2. 发送请求给后端
+      // 这里的参数结构对应 updateSettings 接口
+      await updateSettings({
+        daily_check_in_enabled: newValue
+      })
+      // 成功不需要提示，体验更顺滑
+    } catch (error) {
+      // 3. 如果失败，把开关拨回去
+      setPeaceCheckIn(!newValue)
+      Taro.showToast({ title: '设置失败，请重试', icon: 'none' })
+    }
+  }
+
+  // B. 确认删除账号 (真实逻辑)
+  const handleConfirmDelete = async () => {
+    try {
+      Taro.showLoading({ title: '正在注销...' })
+      console.log('Deleting user account...')
+      
+      // 1. 调用后端接口
+      await deleteUser()
+      console.log('User account deleted successfully.')
+      Taro.hideLoading()
+      setIsDeleteModalOpen(false) // 关闭弹窗
+
+      // 2. 清除本地缓存 (Token 等)
+      Taro.clearStorageSync()
+
+      // 3. 提示并跳转
+      Taro.showToast({ title: '感谢您的使用', icon: 'none', duration: 1500 })
+      
+      setTimeout(() => {
+        // reLaunch 关闭所有页面，跳转到登录页，防止用户按返回键回来
+        Taro.reLaunch({ url: '/pages/login/index' }) 
+      }, 1500)
+
+    } catch (error) {
+      Taro.hideLoading()
+      console.error('注销失败', error)
+      Taro.showToast({ title: '操作失败，请联系客服', icon: 'none' })
+    }
+  }
+
+  // --- 纯前端跳转/展示逻辑 ---
+
   const goToContacts = () => {
     Taro.navigateTo({
-      url: '/pages/contacts/index?mode=edit' // 复用“联系人设置页”
+      url: '/pages/contacts/index?mode=edit' 
     })
   }
   
-  // B. 跳转到“用户协议”页
   const goToAgreement = () => {
-    // TODO: 你需要创建一个 /pages/agreement/index 页面
     Taro.navigateTo({
       url: '/pages/agreement/index'
     })
   }
 
-  // C. 弹出“剩余次数”提示
   const showRemainingCallsInfo = () => {
     Taro.showModal({
       title: '次数消耗说明',
@@ -50,38 +147,6 @@ export default function ProfilePage() {
     })
   }
   
-  // D. 弹出“删除账号”确认
-  const showDeleteAccountModal = () => {
-    setIsDeleteModalOpen(true) // 而是打开我们自己的组件
-  
-    // Taro.showModal({
-    //   title: '确认删除',
-    //   content: '这个操作将清除您的所有用户数据、退出登陆并且无法恢复，您确认要删除您的账号吗？', // (来自你的 MVP 文档)
-    //   success: (res) => {
-    //     if (res.confirm) {
-    //       console.log('TODO: 用户确认删除，调用后端 API...')
-    //       // TODO: 调用后端删除 API
-    //       // TODO: 删除成功后，Taro.reLaunch 到登录页
-    //     }
-    //   }
-    // })
-  }
-  const handleConfirmDelete = () => {
-    // 架构层：【小程序层 (API)】 (模拟后端)
-    console.log('TODO: 用户已长按确认，调用后端 API...')
-    
-    setIsDeleteModalOpen(false) // 关闭弹窗
-    Taro.showToast({ title: '感谢您的使用', icon: 'none' }) //
-  }
-
-  // E. 弹出“联系我们”
-  const showContactModal = () => {
-   
-    setIsContactModalOpen(true)
-    
-  }
-  
-  // F. 弹出“平安打卡”提示
   const showPeaceCheckInInfo = () => {
     Taro.showModal({
       title: '平安打卡',
@@ -96,10 +161,11 @@ export default function ProfilePage() {
       {/* --- 用户信息 --- */}
       <View className='user-info-card'>
         <View className='avatar'>
-          {/* 你需要一个 icon-profile 或 icon-user 图标 */}
+          {/* 头像保持静态图标 */}
           <View className='iconfont icon-yonghu1' /> 
         </View>
-        <Text className='username'>{userName}</Text>
+        {/* 显示动态获取的昵称 */}
+        <Text className='username'>{userInfo.nickname}</Text>
       </View>
 
       {/* --- 功能列表 (第1组) --- */}
@@ -107,18 +173,17 @@ export default function ProfilePage() {
         {/* 平安打卡 */}
         <View className='option-item'>
           <View className='option-left'>
-          <Text className='option-label'>平安打卡</Text>
-  
+            <Text className='option-label'>平安打卡</Text>
             {/* 提示图标 */}
             <View className='iconfont icon-info' onClick={showPeaceCheckInInfo} />
-            </View>
-            {/* 开关 */}
-            <Switch 
-              className='option-switch'
-              checked={peaceCheckIn} 
-              onChange={(e) => setPeaceCheckIn(e.detail.value)} 
-              color='#007AFF'
-            />
+          </View>
+          {/* 开关: 绑定 handleTogglePeace */}
+          <Switch 
+            className='option-switch'
+            checked={peaceCheckIn} 
+            onChange={handleTogglePeace} 
+            color='#007AFF'
+          />
         </View>
 
         {/* 紧急联系人设置 */}
@@ -127,21 +192,22 @@ export default function ProfilePage() {
             <View className='iconfont icon-arrow-right' />
         </View>
 
-        {/* 剩余次数 */}
+        {/* 剩余次数: 显示动态数据 */}
         <View className='option-item'>
           <Text className='option-label'>剩余紧急联系次数: {remainingCalls}</Text>
           <View className='option-right'>
             <View className='iconfont icon-info' onClick={showRemainingCallsInfo} />
           </View>
         </View>
+        
         {/* 隐私协议 */}
         <View className='option-item' onClick={goToAgreement}>
           <Text className='option-label'>隐私和用户服务协议</Text>
-
+          <View className='iconfont icon-arrow-right' />
         </View>
 
         {/* 删除账号 */}
-        <View className='option-item' onClick={showDeleteAccountModal}>
+        <View className='option-item' onClick={() => setIsDeleteModalOpen(true)}>
           <Text className='option-label delete-text'>删除账号并清空数据</Text>
         </View>
 
@@ -152,33 +218,36 @@ export default function ProfilePage() {
         </View>
 
         {/* 联系我们 */}
-        <View className='option-item' onClick={showContactModal}>
+        <View className='option-item' onClick={() => setIsContactModalOpen(true)}>
           <Text className='option-label'>联系我们</Text>
         </View>
       </View>
+      
+      {/* 删除确认弹窗 */}
       <CustomModal
         isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)} // 点击取消
+        onClose={() => setIsDeleteModalOpen(false)} 
         title=""
         content={"这个操作将清除您的所有用\n户数据、退出登陆并且无法\n恢复，您确认要删除您的账号吗？"}
         confirmText="确认"
         cancelText="取消"
-        confirmType="danger" // 红色按钮
-        confirmMode="longpress" // 必须长按
-        onConfirm={handleConfirmDelete}
+        confirmType="danger" 
+        confirmMode="longpress" 
+        onConfirm={handleConfirmDelete} // 绑定了真实的删除逻辑
       />
       
       {/* 联系方式弹窗 */}
       <CustomModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
-        title="" // (设计图上没有标题)
+        title="" 
         content={"我们的邮箱是: areyouok@deepalgo.cn\n欢迎联系,我们会定期查看和\n回复邮件"}
         confirmText="确认"
-        confirmType="primary" // 蓝色按钮
-        confirmMode="click" // (这个是普通点击)
-        onConfirm={() => setIsContactModalOpen(false)} // 点击确认只关闭弹窗
+        confirmType="primary" 
+        confirmMode="click" 
+        onConfirm={() => setIsContactModalOpen(false)} 
       />
+      
       <CustomTabBar />
     </View>
   )

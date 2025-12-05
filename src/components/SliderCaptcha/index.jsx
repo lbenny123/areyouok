@@ -3,47 +3,56 @@ import { View, Image, MovableArea, MovableView, Text } from '@tarojs/components'
 import Taro from '@tarojs/taro';
 import './index.scss';
 
-// --- 配置区域 (UI的标准尺寸，单位 rpx) ---
+// --- ⚙️ 配置区域 (UI设计稿尺寸，单位 rpx) ---
 const CONF = {
-  imgW: 600,      // 图片宽度
-  imgH: 350,      // 图片高度
-  blockS: 100,    // 拼图块大小
-  padding: 40,    // 卡片内边距
+  imgW: 600,      // 背景图宽度
+  imgH: 350,      // 背景图高度
+  blockS: 100,    // 拼图滑块的正方形边长
+  padding: 40,    // 卡片内部的边距
 };
 
-// 工具：rpx 转 px
+// 🔧 工具：将 rpx 转换为 px (因为 MovableView 的 x/y 坐标需要用 px 计算)
 const rpx2px = (rpx) => Taro.getSystemInfoSync().windowWidth / 750 * rpx;
 
+// 预设几张加载速度快的图片作为验证码背景
+const FAST_IMGS = [
+  'https://img.yzcdn.cn/vant/cat.jpeg', 
+  'https://img.yzcdn.cn/vant/apple-1.jpg',
+  'https://img.yzcdn.cn/vant/leaf.jpg' 
+];
+
+// 模拟后端 API (实际项目中应替换为真实接口)
 const mockApi = {
   getCaptcha: () => {
     return new Promise((resolve) => {
-      // 1. 去掉了 setTimeout，立即返回
-      // 2. 这里的宽高计算用于生成随机坐标
+      // 计算随机坐标范围
       const widthPx = rpx2px(CONF.imgW);
       const heightPx = rpx2px(CONF.imgH);
       const blockPx = rpx2px(CONF.blockS);
 
+      // 随机生成缺口位置 (X轴避开边缘，Y轴随意)
       const targetX = Math.floor(Math.random() * (widthPx - blockPx * 2)) + blockPx;
       const targetY = Math.floor(Math.random() * (heightPx - blockPx));
+      const randomImg = FAST_IMGS[Math.floor(Math.random() * FAST_IMGS.length)];
 
       resolve({
-        // 使用随机种子图片
-        bgUrl: `https://picsum.photos/seed/${Date.now()}/600/320`, 
+        bgUrl: randomImg, 
         targetX, 
         targetY,
-        token: 'mock_token_' + Date.now()
+        token: 'mock_token_' + Date.now() // 模拟返回验证凭证
       });
     });
   }
 };
 
 const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
-  const [captchaData, setCaptchaData] = useState(null);
-  const [currentX, setCurrentX] = useState(0);
-  const [status, setStatus] = useState('loading'); 
-  const [isImgLoaded, setIsImgLoaded] = useState(false);
+  // --- 状态管理 ---
+  const [captchaData, setCaptchaData] = useState(null); // 验证码数据(图片、坐标)
+  const [currentX, setCurrentX] = useState(0);          // 当前滑块拖动的距离
+  const [status, setStatus] = useState('loading');      // 状态: loading, ready, checking, success, error
+  const [isImgLoaded, setIsImgLoaded] = useState(false);// 图片是否加载完毕
 
-  // 计算逻辑常量 (px)
+  // 缓存计算后的 px 尺寸，避免重复计算
   const DIMS = useMemo(() => ({
     width: rpx2px(CONF.imgW),
     height: rpx2px(CONF.imgH),
@@ -51,10 +60,19 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
     padding: rpx2px(CONF.padding),
   }), []);
 
+  // 初始化加载
   useEffect(() => {
-    if (isVisible) loadCaptcha();
+    loadCaptcha(); 
+  }, []); 
+
+  // 当组件变为可见时，如果没有数据则加载
+  useEffect(() => {
+    if (isVisible && !captchaData) {
+       loadCaptcha();
+    }
   }, [isVisible]);
 
+  // 加载验证码数据
   const loadCaptcha = async () => {
     setStatus('loading');
     setIsImgLoaded(false);
@@ -67,38 +85,45 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
     }
   };
 
+  // 图片加载完成回调
   const onImageLoad = () => {
     setIsImgLoaded(true);
-    setStatus('ready');
+    setStatus('ready'); // 图片好了，用户可以开始拖动了
   };
 
+  // 拖动过程中的回调
   const handleDragChange = (e) => {
+    // 如果正在校验或已经成功，禁止更新位置
     if (status === 'checking' || status === 'success') return;
     setCurrentX(e.detail.x);
   };
 
+  // 拖动结束（松手）的回调 -> 核心校验逻辑
   const handleDragEnd = () => {
     if (status !== 'ready' || !captchaData) return;
     setStatus('checking');
 
+    // 计算误差：当前位置 vs 目标位置
     const diff = Math.abs(currentX - captchaData.targetX);
-    if (diff < 5) { // 允许 5px 误差
+    
+    if (diff < 5) { // ✅ 允许 5px 的误差范围
       setStatus('success');
-      Taro.vibrateShort();
+      Taro.vibrateShort(); // 震动反馈
       setTimeout(() => {
-        onSuccess && onSuccess(captchaData.token);
-        onClose();
+        onSuccess && onSuccess(captchaData.token); // 回调父组件
+        onClose(); // 关闭弹窗
       }, 1000);
-    } else {
+    } else { // ❌ 失败
       setStatus('error');
       Taro.vibrateLong();
       setTimeout(() => {
-        setStatus('ready');
-        setCurrentX(0);
+        setStatus('ready'); // 重置状态
+        setCurrentX(0);     // 滑块归位
       }, 500);
     }
   };
 
+  // 刷新按钮
   const handleRefresh = () => {
     if(status === 'loading') return;
     loadCaptcha();
@@ -112,6 +137,7 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
         className="captcha-card" 
         style={{ padding: `${CONF.padding}rpx`, width: `${CONF.imgW + CONF.padding * 2}rpx` }}
       >
+        {/* 1. 标题栏 */}
         <View className="card-header">
           <Text className="title">安全验证</Text>
           <View className="actions">
@@ -121,11 +147,12 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
         </View>
         <Text className="desc">拖动滑块完成拼图</Text>
 
-        {/* --- 2. 图片容器 (核心修改区域) --- */}
+        {/* 2. 图片区域 (核心) */}
         <View 
           className="img-wrapper" 
           style={{ width: `${CONF.imgW}rpx`, height: `${CONF.imgH}rpx` }}
         >
+          {/* 背景大图 */}
           {captchaData && (
             <Image 
               src={captchaData.bgUrl} 
@@ -134,7 +161,7 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
             />
           )}
 
-          {/* 缺口 (目标位置) */}
+          {/* 缺口 (目标坑位) */}
           {isImgLoaded && captchaData && (
             <View 
               className="target-hole"
@@ -147,34 +174,32 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
             />
           )}
 
-          {/* 关键修改：滑块拼图现在在 img-wrapper 内部！
-             top 直接等于 captchaData.targetY，物理上绝对对齐。
-          */}
+          {/* 悬浮滑块 (拼图碎片) */}
           {isImgLoaded && captchaData && (
             <View 
               className={`puzzle-piece-wrap ${status === 'error' ? 'shake' : ''}`}
               style={{
                 width: `${DIMS.block}px`,
                 height: `${DIMS.block}px`,
-                // Y轴绝对对齐
-                top: `${captchaData.targetY}px`, 
-                // X轴随拖动变化
-                left: `${currentX}px`, 
+                top: `${captchaData.targetY}px`, // Y轴固定对齐
+                left: `${currentX}px`,           // X轴随拖动变化
               }}
             >
+              {/* 内部容器：用于裁剪显示图片的特定部分 */}
               <View 
                 className="puzzle-piece-inner"
                 style={{
                   borderColor: status === 'success' ? '#52c41a' : (status === 'error' ? '#ff4d4f' : '#fff')
                 }}
               >
+                {/* 再次加载同一张图，通过负坐标定位，只显示缺口那一部分 */}
                 <Image 
                   src={captchaData.bgUrl}
                   style={{
                     width: `${DIMS.width}px`,
                     height: `${DIMS.height}px`,
                     position: 'absolute',
-                    left: `-${captchaData.targetX}px`,
+                    left: `-${captchaData.targetX}px`, // 负坐标偏移
                     top: `-${captchaData.targetY}px`
                   }}
                 />
@@ -182,12 +207,13 @@ const SliderCaptcha = ({ isVisible, onClose, onSuccess }) => {
             </View>
           )}
 
+          {/* 加载遮罩 */}
           {(!isImgLoaded || status === 'loading') && (
             <View className="loading-mask"><Text>加载中...</Text></View>
           )}
         </View>
 
-        {/* 3. 滑动条 */}
+        {/* 3. 底部滑轨区域 */}
         <View className="track-box" style={{ width: `${CONF.imgW}rpx` }}>
            <MovableArea className="track-area">
              <View className="track-text">

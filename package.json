@@ -54,7 +54,8 @@
     "@tarojs/shared": "4.1.7",
     "@tarojs/taro": "4.1.7",
     "react": "^18.0.0",
-    "react-dom": "^18.0.0"
+    "react-dom": "^18.0.0",
+    "umtrack-alipay": "^2.8.0"
   },
   "devDependencies": {
     "@babel/core": "^7.24.4",

@@ -54,17 +54,16 @@ export const verifyLogin = (data) => {
 };
 
 /**
- * 3. 支付宝一键登录
- * @description 使用支付宝授权的加密数据换取后端 Token
+ * 3. 支付宝一键登录 
+ * @description 使用支付宝授权的 code 换取后端 Token
  * @param {Object} data
- * @param {string} data.encrypted_data - 支付宝返回的加密数据 (response)
- * @param {Object} data.device - 设备信息 (用于风控)
+ * @param {string} data.auth_code - 支付宝返回的 authCode
+ * @param {Object} data.device - 设备信息
  */
 export const alipayLogin = (data) => {
   // 文档地址: POST /v1/auth/miniapp/alipay/exchange
   return request("/v1/auth/miniapp/alipay/exchange", "POST", data);
 };
-
 
 /**
  * 4. 滑块验证凭证兑换
@@ -83,19 +82,7 @@ export const verifySlider = (data) => {
 // 👥 紧急联系人设置模块
 // ==========================================
 
-/**
- * 1. 创建紧急联系人
- * @description 新增一个紧急联系人到用户账户
- * @param {Object} data
- * @param {string} data.display_name - 联系人名称 (如：妈妈、老公、儿子)
- * @param {string} data.relationship - 关系 (如：mother, spouse, son)
- * @param {string} data.phone - 联系人手机号
- * @param {number} data.priority - 优先级 (1=最高优先, 数字越大优先级越低)
- */
-export const createContact = (data) => {
-  // 文档地址: POST /v1/contacts
-  return request("/v1/contacts", "POST", data);
-};
+
 
 /**
  * 2. 获取紧急联系人列表
@@ -109,25 +96,11 @@ export const getContacts = () => {
 
 /**
  * 3. 更新紧急联系人
- * @description 修改指定联系人的信息
- * @param {string} contactId - 联系人 ID
- * @param {Object} data - 要更新的字段 (display_name, relationship, phone, priority)
  */
-export const updateContact = (contactId, data) => {
-  // 文档地址: PUT /v1/contacts/:id
-  return request(`/v1/contacts/${contactId}`, "PUT", data);
+export const updateContact = (payload) => {
+    // 必须按顺序传参：url, method, data
+    return request(`/v1/contacts`, 'PUT', payload);
 };
-
-/**
- * 4. 删除紧急联系人
- * @description 从账户中移除指定的紧急联系人
- * @param {string} contactId - 联系人 ID
- */
-export const deleteContact = (contactId) => {
-  // 文档地址: DELETE /v1/contacts/:id
-  return request(`/v1/contacts/${contactId}`, "DELETE");
-};
-
 
 // ==========================================
 // 🆕 行程报备模块 (Journey)
@@ -200,3 +173,36 @@ export const getCheckInHistory = (params = {}) => {
   // params: { from, to, status, limit, cursor }
   return request("/v1/check-ins/history", "GET", params);
 };
+
+
+// ==========================================
+// 用户资料与设置模块
+// ==========================================
+
+/**
+ * 1. 获取用户全量信息（开头有，好多模块要用）
+ */
+
+
+/**
+ * 2. 更新用户设置 (平安打卡开关等)
+ * 根据你的要求，发送 settings 相关字段
+ */
+export const updateSettings = (data) => {
+  return request("/v1/users/me/settings", "PUT", data);
+};
+
+// 更新设置 (同时支持更新 nickname)
+// data 示例: { daily_check_in_enabled: true } 或 { nickname: "新名字" }
+
+// 3.删除用户
+export const deleteUser = () => {
+  console.log('⚙️ 调用删除用户 API');
+  return request("/v1/users/me", "DELETE");
+};
+// ../../services/api.js
+
+export const getUserStatus = () => {
+  return request('/v1/users/me/status','GET'
+  )
+}

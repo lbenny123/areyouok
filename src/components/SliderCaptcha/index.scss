@@ -1,24 +1,26 @@
 .slider-captcha-mask {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  z-index: 10000;
+  background-color: rgba(0, 0, 0, 0.6); // 半透明黑色背景
+  z-index: 10000; // 保证层级最高，遮住所有内容
   display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(2px);
+  align-items: center; // 垂直居中
+  justify-content: center; // 水平居中
+  backdrop-filter: blur(2px); // 背景模糊效果 (毛玻璃)
 }
 
+// --- 验证码卡片主体 ---
 .captcha-card {
   background: #fff;
-  border-radius: 24rpx;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.25);
+  border-radius: 24rpx; // 卡片圆角
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.25); // 强烈的阴影，制造悬浮感
   display: flex;
   flex-direction: column;
   position: relative; 
   box-sizing: border-box;
 }
 
+// --- 头部 (标题 + 按钮) ---
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -28,12 +30,13 @@
   .title { font-size: 36rpx; font-weight: 600; color: #333; }
   .actions {
     display: flex;
-    gap: 30rpx;
+    gap: 30rpx; // 按钮之间的间距
     .refresh-btn { font-size: 40rpx; color: #666; padding: 10rpx; }
     .close-btn { font-size: 46rpx; color: #999; padding: 10rpx; line-height: 1; }
   }
 }
 
+// --- 描述文字 ---
 .desc {
   font-size: 28rpx;
   color: #888;
@@ -41,14 +44,14 @@
   display: block;
 }
 
-/* 图片容器：重要修改，取消 overflow:hidden，允许子元素阴影溢出 */
+/* --- 图片容器 (核心区域) --- */
 .img-wrapper {
-  position: relative;
-  background: #f0f0f0;
-  border-radius: 16rpx; /* 虽然不切图，但保留圆角给 loading 用 */
-  /* box-shadow: inset 0 0 10rpx rgba(0,0,0,0.1); */
+  position: relative; // 作为内部绝对定位元素的参考点
+  background: #f0f0f0; // 图片加载前的底色
+  border-radius: 16rpx; 
+  /* 注意：这里不能加 overflow:hidden，否则滑块阴影会被切掉 */
 
-  /* 单独给图片加圆角 */
+  /* 背景大图 */
   .bg-img {
     width: 100%;
     height: 100%;
@@ -56,61 +59,57 @@
     border-radius: 16rpx; 
   }
 
-  /* 缺口：加重内阴影，使其看起来是个“坑” */
+  /* 缺口 (目标坑位) */
   .target-hole {
     position: absolute;
-    background-color: rgba(0, 0, 0, 0.4); /* 半透明黑 */
-    /* 关键：强烈的内阴影 */
-    border-radius: 16rpx;
+    background-color: rgba(0, 0, 0, 0.4); /* 半透明黑，模拟空洞 */
+    border-radius: 8rpx;
+    /* 关键样式：使用内阴影 (inset) 制造“凹陷”的视觉效果，看起来像个坑 */
     box-shadow: inset 0 0 20rpx rgba(0,0,0,0.9); 
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.2); // 微弱的描边
     z-index: 1;
   }
 
-  /* Loading 遮罩也要有圆角 */
+  /* Loading 状态遮罩 */
   .loading-mask {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     background: #f7f7f7;
-    border-radius: 16rpx;
+    border-radius: 8rpx;
     display: flex; align-items: center; 
     justify-content: center;
     color: #999; font-size: 30rpx; z-index: 5;
   }
 }
 
-/* 悬浮滑块外层 
-   现在它在 img-wrapper 内部，top 坐标和缺口完全一致，物理对齐
-*/
+/* --- 悬浮滑块 (拼图碎片) 外层 --- */
 .puzzle-piece-wrap {
   position: absolute;
-  z-index: 100;
-  /* 强烈的外部投影，产生悬浮感 */
+  z-index: 100; // 保证滑块在最上层
+  /* 关键样式：强烈的外部投影，让滑块看起来是悬浮在图片之上的 */
   box-shadow: 0 0 20rpx rgba(0,0,0,0.8);
 }
 
-/* 悬浮滑块内层 */
+/* --- 悬浮滑块 内层 --- */
 .puzzle-piece-inner {
   width: 100%;
   height: 100%;
-  overflow: hidden; /* 裁剪内部图片 */
+  overflow: hidden; /* 关键：裁剪内部图片，只显示一小块 */
   position: relative;
   background: #fff;
-  border: 4rpx solid #fff; /* 白边 */
-  border-radius: 16rpx;
+  border: 4rpx solid #fff; /* 白色描边，增加辨识度 */
   box-sizing: border-box;
 }
 
-/* 滑动条保持不变 */
+/* --- 底部滑轨区域 --- */
 .track-box { margin-top: 40rpx; }
 
 .track-area {
   width: 100%;
   height: 90rpx;
-  background: #eef1f5;
-  border-radius: 45rpx;
+  background: #eef1f5dc; // 滑轨底色
+  border-radius: 45rpx; // 胶囊形状
   position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 4rpx 8rpx rgba(0,0,0,0.05);
+  box-shadow: inset 0 4rpx 8rpx rgba(0,0,0,0.15); // 轨道内阴影
 }
 
 .track-text {
@@ -120,7 +119,7 @@
   text-align: center;
   font-size: 30rpx;
   color: #999;
-  position: absolute;
+  position: absolute; // 文字绝对定位在底层
   top: 0; left: 0;
 }
 
@@ -129,22 +128,25 @@
   height: 90rpx;
   background: #fff;
   border-radius: 45rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.2);
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.2); // 按钮投影
+  border:#999 1px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
+  z-index: 10; // 保证按钮在文字上面
 
   .slider-icon {
     font-size: 40rpx;
     font-weight: bold;
     color: #333;
-    &.success { color: #52c41a; }
-    &.error { color: #ff4d4f; }
+    &.success { color: #52c41a; } // 成功变绿
+    &.error { color: #ff4d4f; }   // 失败变红
   }
 }
 
+// --- 错误时的摇晃动画 ---
 .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
 @keyframes shake {
   10%, 90% { transform: translate3d(-2px, 0, 0); }
   20%, 80% { transform: translate3d(4px, 0, 0); }

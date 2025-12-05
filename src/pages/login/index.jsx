@@ -1,119 +1,156 @@
-import { useState } from 'react'
-import { View, Text, Button, Image } from '@tarojs/components'
+import React, { useState } from 'react'
+import { View, Text, Button } from '@tarojs/components'
 import Taro from '@tarojs/taro'
+// 【修改点1】引入获取用户状态的接口 (需你在 api.js 中定义此接口)
+// 假设 getUserStatus 对应 GET /v1/users/me/status
+import { getUserStatus } from '../../services/api' 
 import './index.scss'
-
-// (可选) 导入你的 Logo 图片
-// import AppLogo from '../../assets/images/logo.png' 
 
 export default function LoginPage() {
   
-  // (可选) 状态：用于控制按钮的 loading
   const [isLoading, setIsLoading] = useState(false)
 
-  // --- 1. 事件：跳转到“用户协议”页 ---
+  // 跳转协议页
   const goToAgreement = () => {
-    // 【架构层：框架 (Taro/React)】
-    // 跳转时，我们传入“暗号” source=login
-    // 这样“协议页”就知道按钮该显示“返回首页”
-    Taro.navigateTo({
-      url: '/pages/agreement/index?source=login'
-    })
+    //点击隐私协议次数埋点
+    if (Taro.uma) {
+       Taro.uma.trackEvent('click_privacy_policy');
+    }
+    Taro.navigateTo({ url: '/pages/agreement/index?source=login' })
   }
 
-  // --- 2. 事件：点击“授权登陆” ---
-  const handleLogin = () => {
-    setIsLoading(true) // 显示 Loading
-    
-    // 【架构层：小程序 (API)】
-    // 步骤 A: 唤起支付宝授权弹窗
-    Taro.getAuthCode({
-      scopes: ['auth_user'], // 'auth_user' 是获取用户基本信息
-      success: (res) => {
-        const authCode = res.authCode
-        
-        // --- ❗ 后端交互点 #1: 登录 ---
-        // TODO: (后端) 把 authCode 发送到你的后端 API (例如 POST /v1/login)
-        console.log('TODO: 向后端发送 authCode:', authCode)
-        
-        // --- Mock Start (模拟后端返回) ---
-        // 假设后端说：“登录成功，这是个新用户，有名额”
-        const mockBackendResponse = {
-          isNewUser: true,
-          isWaitlisted: false // (没有在排队)
-        }
-        
-        // (模拟成功后)
-        handleLoginSuccess(mockBackendResponse)
-        // --- Mock End ---
-        
-        /* // (真实的后端请求)
-        Taro.request({
-          url: 'https://api.yourdomain.com/v1/login',
-          method: 'POST',
-          data: { auth_code: authCode },
-          success: (apiRes) => {
-            const data = apiRes.data.data
-            // (TODO) 把 Token 存起来：Taro.setStorageSync('userToken', data.token)
-            handleLoginSuccess(data)
-          },
-          fail: () => {
-            setIsLoading(false)
-            Taro.showToast({ title: '登录失败', icon: 'none' })
-          }
-        })
-        */
-
-      },
-      fail: (err) => {
-        // 用户点击了“拒绝”
-        setIsLoading(false)
-        Taro.showToast({ title: '授权被拒绝', icon: 'none' })
-      }
-    })
-  }
+  const handleLogin = async () => {
+    if (Taro.uma) {
+       Taro.uma.trackEvent('login_auth_click');
+    }
+    setIsLoading(true)
   
-  // --- 3. 辅助：处理登录成功后的“路由分发” ---
-  const handleLoginSuccess = (response) => {
-    // 【架构层：框架 (Taro/React)】
-    if (response.isNewUser) {
-      if (response.isWaitlisted) {
-        // 新用户 & 满员 ➔ 排队页
-        Taro.redirectTo({ url: '/pages/queue/index' })
-      } else {
-        // 新用户 & 有名额 ➔ 手机验证页
-        Taro.redirectTo({ url: '/pages/phoneVerify/index' })
+    try {
+      // ---------------------------------------------------------
+      // Step 1: 获取支付宝静默授权码 (auth_code)
+      // ---------------------------------------------------------
+      const authResult = await new Promise((resolve, reject) => {
+        if (Taro.getEnv() === Taro.ENV_TYPE.ALIPAY) {
+          my.getAuthCode({
+            scopes: ['auth_base'],
+            success: (res) => resolve(res),
+            fail: (err) => reject(err)
+          })
+        } else {
+          Taro.login({
+            success: (res) => resolve(res),
+            fail: (err) => reject(err)
+          })
+        }
+      })
+
+      const code = authResult.authCode || authResult.code
+      if (!code) {
+        throw new Error('未获取到授权码')
       }
-    } else {
-      // 老用户 ➔ 首页
-      Taro.switchTab({ url: '/pages/itinerary/index' })
+
+      // ---------------------------------------------------------
+      // Step 2: 【修改点】不传给后端登录，而是存储在本地
+      // ---------------------------------------------------------
+      console.log('获取到的 Auth Code:', code)
+      Taro.setStorageSync('tempAuthCode', code) // 按照需求，存在本地
+
+      // ---------------------------------------------------------
+      // Step 3: 【修改点】调用用户状态接口 (参考图片逻辑)
+      // ---------------------------------------------------------
+      // 注意：通常调用 /users/me/status 需要 Header 里带 Token。
+      // 如果此时没有 Token，请确认后端该接口是否允许未登录调用，
+      // 或者你是否依赖之前的旧 Token。
+      const res = await getUserStatus() 
+      
+      console.log('Status API Response:', res)
+      
+      // 解析图片中的数据结构: { data: { status: "...", phone_verified: true, ... } }
+      // 兼容 res.data.data 或 res.data 结构
+      const userData = res.data.data || res.data 
+      
+      if (!userData || !userData.status) {
+        throw new Error('无法获取用户状态')
+      }
+
+      // ---------------------------------------------------------
+      // Step 4: 根据状态跳转
+      // ---------------------------------------------------------
+      handleRedirect(userData)
+
+    } catch (error) {
+      console.error('Login Process Error:', error)
+      const errorMsg = error.errorMessage || error.message || '操作失败'
+      
+      if (Taro.uma) {
+         Taro.uma.trackEvent('login_result', { 
+           status: 'fail',
+           fail_reason: errorMsg 
+         });
+      }
+      
+      if (!error.statusCode) { 
+        Taro.showToast({ title: errorMsg, icon: 'none' })
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // 路由分发逻辑 [根据图片中的 状态说明 更新]
+  const handleRedirect = (userData) => {
+    const { status, phone_verified, has_contacts } = userData
+    console.log('Redirecting based on:', status, phone_verified, has_contacts)
+    
+    switch (status) {
+      case 'waitlisted':
+        // 内测排队中 -> 排队页
+        Taro.redirectTo({ url: '/pages/queue/index' })
+        break
+        
+      case 'onboarding':
+        // 引导中：根据图片逻辑细分
+        if (!phone_verified) {
+           // 1. 未验证手机 -> 去绑定手机
+           Taro.redirectTo({ url: '/pages/register-contact/index' })
+        } else if (!has_contacts) {
+           // 2. 已验证手机 但 无联系人 -> 去填联系人
+           Taro.redirectTo({ url: '/pages/contacts/index' })
+        } else {
+           // 3. 异常情况(引导中但资料都全了)，可以直接去首页或联系人页
+           Taro.redirectTo({ url: '/pages/itinerary/index' })
+        }
+        break
+        
+      case 'active':
+        // 正常使用 -> 首页
+        Taro.redirectTo({ url: '/pages/itinerary/index' })
+        break
+      
+      case 'suspended':
+        // 已暂停
+        Taro.showModal({ title: '提示', content: '账号已暂停', showCancel: false })
+        break
+
+      default:
+        // 兜底 -> 首页
+        Taro.switchTab({ url: '/pages/home/index' })
     }
   }
 
   return (
     <View className='login-container'>
       <View className='content-wrapper'>
-        {/* Logo (你可以换成 <Image> 标签) */}
         <Text className='logo-text'>安否</Text>
-        
-        {/* Slogan */}
         <Text className='slogan-text'>一让每一天都有交代一</Text>
       </View>
 
       <View className='footer-wrapper'>
-        {/* 协议文本 */}
         <View className='agreement-text'>
-          <Text>
-            这是一款用于平安打卡和行程报备的小程序，帮助您在无法主动发起联系时，通知您的紧急联系人。 点击「授权登陆」按钮表示您同意我们的
-          </Text>
-          {/* (关键) <Text> 组件可以嵌套，实现“行内链接” */}
-          <Text className='agreement-link' onClick={goToAgreement}>
-            《隐私和用户服务协议》
-          </Text>
-          <Text>。</Text>
+          <Text>这是一款用于平安打卡和行程报备的小程序。点击按钮即表示同意</Text>
+          <Text className='agreement-link' onClick={goToAgreement}>《隐私和用户服务协议》</Text>
         </View>
         
-        {/* 授权按钮 */}
         <Button 
           className='login-button' 
           type='primary'

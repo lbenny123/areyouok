@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
-  // border:2px solid #000000;
+
 }
 
 /* 3. “行程”和“我的”按钮 */
@@ -48,7 +48,7 @@
   align-items: center;
   
   .iconfont {
-    font-size:70px; // 图标大小
+    font-size:75px; // 图标大小
     color: #000000; // 未选中颜色
   }
   
@@ -62,7 +62,7 @@
 
 .plus-button-wrapper {
   // 宽度等于凸起按钮的宽度
-  width: 135px;
+  width: 140px;
   height: 100%;
   
   // (重要) 用来定位“+”按钮
@@ -72,8 +72,8 @@
 
 /* 5. (关键) “+”号按钮本身 */
 .plus-button {
-  width: 135px;
-  height: 135px;
+  width: 140px;
+  height: 140px;
   background: #007AFF; // 你的主题色
   border-radius: 50%; // 圆形
   box-shadow: 0 4px 10px rgba(0, 122, 255, 0.4);
@@ -88,7 +88,7 @@
   position: absolute;
   left: 50%; // 居中
   transform: translateX(-50%); // 居中
-  top: -60px; // 向上“凸起”40px
+  top: -70px; // 向上“凸起”40px
   
   .iconfont {
     font-size: 70px;

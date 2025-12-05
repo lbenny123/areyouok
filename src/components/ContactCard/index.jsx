@@ -42,7 +42,7 @@ export default function ContactCard(props) {
       }
     }
   };
-  console.log('ContactCard render:', { title, nameValue, phoneValue,  nameErrorMsg, phoneErrorMsg, isNameError, isPhoneError });
+  // console.log('ContactCard render:', { title, nameValue, phoneValue,  nameErrorMsg, phoneErrorMsg, isNameError, isPhoneError });
 
   // 计算显示值
   const displayValue = showReal ? phoneValue : getMaskedPhone(phoneValue);
