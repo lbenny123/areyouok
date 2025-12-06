@@ -243,8 +243,10 @@ export const request = async (url, method = "GET", data = {}) => {
 
   // ====== 🚀 真实请求 ======
   const token = Taro.getStorageSync("accessToken");
+  
   try {
     console.log(BASE_URL + url, method, data);
+    
     const res = await Taro.request({
       url: BASE_URL + url,
       method,
@@ -255,15 +257,43 @@ export const request = async (url, method = "GET", data = {}) => {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });
+  
+    // ✅ 1. 优先处理 204 (No Content)
+    // 这是你同事强调的重点：删除/更新成功，后端返回204，没有data
+    if (res.statusCode === 204) {
+      console.log('204 No Content received');
+      return true; // 直接返回 true，代表“操作成功”
+    }
 
+    // ✅ 2. 处理正常的成功请求 (200-299)
+    // 通常 GET/POST 创建成功会走这里
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      // 建议直接解包返回 data，这样你在业务代码里就不用每次都写 res.data 了
+      return res.data; 
+    }
+
+    // ❌ 3. 处理 401 (未登录/Token过期)
     if (res.statusCode === 401) {
       Taro.removeStorageSync('accessToken');
-      Taro.reLaunch({ url: '/pages/login/index' });
-      throw res.data;
+      // 建议加个提示，不然用户会突然跳走一脸懵
+      Taro.showToast({ title: '登录已过期', icon: 'none' });
+      setTimeout(() => {
+         Taro.reLaunch({ url: '/pages/login/index' });
+      }, 1000);
+      throw res.data; // 抛出错误打断后续逻辑
     }
-    return res; 
+
+    // ❌ 4. 处理其他 HTTP 错误 (400, 403, 404, 500 等)
+    // 你的原代码可能漏掉了这就部分，导致报错了也往下走
+    const errorMsg = (res.data && res.data.message) || '请求服务异常';
+    const error = new Error(errorMsg);
+    error.data = res.data;
+    error.statusCode = res.statusCode;
+    throw error; // 抛出错误，让外面的 catch 捕获
+
   } catch (err) {
     console.error('Request Error:', err);
+    // 继续向上抛出，确保 handleJourney 里的 catch 能抓到
     throw err;
   }
 };

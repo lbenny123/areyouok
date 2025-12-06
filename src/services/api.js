@@ -3,6 +3,10 @@ import { request } from "../utils/request";
 
 
 
+export const checkWaitlistStatus = (data) => {
+  return request("/v1/users/waitlist",'POST', data);
+};
+
 /**
  * 获取用户资料与设置
  * @description 获取已登录用户的详细资料，用于判断用户状态 (status)

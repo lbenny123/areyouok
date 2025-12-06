@@ -242,7 +242,7 @@ export default function ItineraryListPage() {
         Taro.uma.trackEvent('trip_submit_result', { 
           status: 'fail', 
           type: actionType,
-          error_msg: errorMsg 
+          error_msg: e.data?.error?.message || 'unknown_error',
         });
       }
 
@@ -263,7 +263,7 @@ export default function ItineraryListPage() {
       await deleteJourney(editingData.id); 
 
       // ✅ 埋点：删除成功
-      if (Taro.uma) Taro.uma.trackEvent('trip_delete_result', { status: 'success', trip_id: tripId });
+      if (Taro.uma) Taro.uma.trackEvent('trip_delete_result', { status: 'success', trip_id: editingData.id });
       Taro.hideLoading();
       Taro.showToast({ title: '已删除', icon: 'success' });
       
@@ -274,7 +274,7 @@ export default function ItineraryListPage() {
 
       // ✅ 埋点：删除失败
       const errorMsg = e.data?.error?.message || '删除失败';
-      if (Taro.uma) Taro.uma.trackEvent('trip_delete_result', { status: 'fail', trip_id: tripId, error_msg: errorMsg });
+      if (Taro.uma) Taro.uma.trackEvent('trip_delete_result', { status: 'fail', trip_id: editingData.id, error_msg: errorMsg });
       console.error('删除失败详情:', e); // ✅ 加上日志，防止删除失败也找不到原因
       Taro.showToast({ title: '删除失败', icon: 'none' });
     }

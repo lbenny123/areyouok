@@ -3,6 +3,7 @@ import { View, Text, Button } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 // 【修改点1】引入获取用户状态的接口 (需你在 api.js 中定义此接口)
 // 假设 getUserStatus 对应 GET /v1/users/me/status
+import { checkWaitlistStatus } from '../../services/api'
 import { getUserStatus } from '../../services/api' 
 import './index.scss'
 
@@ -47,36 +48,28 @@ export default function LoginPage() {
       const code = authResult.authCode || authResult.code
       if (!code) {
         throw new Error('未获取到授权码')
+
+      }
+      const res = await checkWaitlistStatus({ 
+        // 建议跟后端商量，这里直接传 code，由后端去换 open_id
+        code: code, 
+        // 如果必须传 open_id，你需要在这里填入真实的 open_id
+        // open_id: '用户真实的OpenID' 
+      })
+      const data = res.data.data || res.data;
+      // 检查 HTTP 状态码或业务错误
+      if (res.statusCode === 429) {
+        throw new Error('请求太频繁，请稍后重试')
+      }
+      if (!data || !data.next_step) {
+        throw new Error('服务器响应格式错误')
       }
 
+      // 【改动 3】路由分发：完全根据 next_step 走
+      handleRedirect(data)
       // ---------------------------------------------------------
       // Step 2: 【修改点】不传给后端登录，而是存储在本地
-      // ---------------------------------------------------------
-      console.log('获取到的 Auth Code:', code)
-      Taro.setStorageSync('tempAuthCode', code) // 按照需求，存在本地
-
-      // ---------------------------------------------------------
-      // Step 3: 【修改点】调用用户状态接口 (参考图片逻辑)
-      // ---------------------------------------------------------
-      // 注意：通常调用 /users/me/status 需要 Header 里带 Token。
-      // 如果此时没有 Token，请确认后端该接口是否允许未登录调用，
-      // 或者你是否依赖之前的旧 Token。
-      const res = await getUserStatus() 
-      
-      console.log('Status API Response:', res)
-      
-      // 解析图片中的数据结构: { data: { status: "...", phone_verified: true, ... } }
-      // 兼容 res.data.data 或 res.data 结构
-      const userData = res.data.data || res.data 
-      
-      if (!userData || !userData.status) {
-        throw new Error('无法获取用户状态')
-      }
-
-      // ---------------------------------------------------------
-      // Step 4: 根据状态跳转
-      // ---------------------------------------------------------
-      handleRedirect(userData)
+    c
 
     } catch (error) {
       console.error('Login Process Error:', error)
@@ -98,42 +91,39 @@ export default function LoginPage() {
   }
 
   // 路由分发逻辑 [根据图片中的 状态说明 更新]
+  // 新的路由逻辑
   const handleRedirect = (userData) => {
-    const { status, phone_verified, has_contacts } = userData
-    console.log('Redirecting based on:', status, phone_verified, has_contacts)
-    
-    switch (status) {
-      case 'waitlisted':
-        // 内测排队中 -> 排队页
+    const { next_step, is_new_user } = userData
+    console.log('Next Step:', next_step)
+
+    // 如果是新用户，埋点
+    if (is_new_user && Taro.uma) {
+      Taro.uma.trackEvent('new_user_registration');
+    }
+
+    switch (next_step) {
+      case 'waitlist':
+        // 状态：waitlisted -> 去排队页
         Taro.redirectTo({ url: '/pages/queue/index' })
         break
         
-      case 'onboarding':
-        // 引导中：根据图片逻辑细分
-        if (!phone_verified) {
-           // 1. 未验证手机 -> 去绑定手机
-           Taro.redirectTo({ url: '/pages/register-contact/index' })
-        } else if (!has_contacts) {
-           // 2. 已验证手机 但 无联系人 -> 去填联系人
-           Taro.redirectTo({ url: '/pages/contacts/index' })
-        } else {
-           // 3. 异常情况(引导中但资料都全了)，可以直接去首页或联系人页
-           Taro.redirectTo({ url: '/pages/itinerary/index' })
-        }
+      case 'bind_phone':
+        // 状态：onboarding/contact 但未验证手机 -> 去绑手机
+        Taro.redirectTo({ url: '/pages/register-contact/index' })
         break
         
-      case 'active':
-        // 正常使用 -> 首页
-        Taro.redirectTo({ url: '/pages/itinerary/index' })
+      case 'fill_contacts':
+        // 状态：onboarding/contact 已验证手机 -> 去填资料
+        Taro.redirectTo({ url: '/pages/contacts/index' })
         break
-      
-      case 'suspended':
-        // 已暂停
-        Taro.showModal({ title: '提示', content: '账号已暂停', showCancel: false })
+        
+      case 'home':
+        // 状态：active -> 去首页
+        Taro.reLaunch({ url: '/pages/itinerary/index' })
         break
-
+        
       default:
-        // 兜底 -> 首页
+        // 兜底
         Taro.switchTab({ url: '/pages/home/index' })
     }
   }

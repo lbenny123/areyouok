@@ -402,6 +402,7 @@ export default function IndexPage() {
     Taro.showLoading({ title: '授权中...' });
     my.getPhoneNumber({
       success: (res) => {
+        console.log("调用支付宝授权接口", res);
         exchangePhoneNumber(res.response ); 
       },
       fail: (res) => {
@@ -413,6 +414,7 @@ export default function IndexPage() {
         Taro.showToast({ title: '用户取消授权', icon: 'none' });
       },
     });
+    
   };
 
   const onAuthError = () => {

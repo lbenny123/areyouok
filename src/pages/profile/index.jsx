@@ -64,7 +64,13 @@ export default function ProfilePage() {
       if (data.settings) {
         setPeaceCheckIn(data.settings.daily_check_in_enabled)
       }
-
+      
+      // 📊 [埋点] 页面曝光，带上剩余次数作为用户标签
+      if (Taro.uma) {
+        Taro.uma.trackEvent('view_profile_page', { 
+            calls_left: data.quotas?.voice_balance || 0 
+        });
+      }
     } catch (error) {
       console.error('加载用户信息失败', error)
       // 可以选择是否提示用户，或者静默失败
@@ -77,6 +83,13 @@ export default function ProfilePage() {
   const handleTogglePeace = async (e) => {
     const newValue = e.detail.value
     
+    // 📊 [埋点] 切换平安打卡
+    if (Taro.uma) {
+      Taro.uma.trackEvent('safety_switch_toggle', { 
+          action: newValue ? 'on' : 'off' 
+      });
+    }
+
     // 1. 乐观更新：先改变 UI，让用户觉得响应很快
     setPeaceCheckIn(newValue)
 
@@ -102,6 +115,10 @@ export default function ProfilePage() {
       
       // 1. 调用后端接口
       await deleteUser()
+
+      // 📊 [埋点] 用户真的走了
+      if (Taro.uma) Taro.uma.trackEvent('account_delete_confirm');
+
       console.log('User account deleted successfully.')
       Taro.hideLoading()
       setIsDeleteModalOpen(false) // 关闭弹窗
@@ -127,18 +144,28 @@ export default function ProfilePage() {
   // --- 纯前端跳转/展示逻辑 ---
 
   const goToContacts = () => {
+
+    // 📊 [新增埋点] 点击联系人设置
+    if (Taro.uma) Taro.uma.trackEvent('profile_click_contacts');
     Taro.navigateTo({
       url: '/pages/contacts/index?mode=edit' 
     })
   }
   
   const goToAgreement = () => {
+
+    // 📊 [新增埋点] 点击隐私协议
+    if (Taro.uma) Taro.uma.trackEvent('profile_click_privacy');
     Taro.navigateTo({
       url: '/pages/agreement/index'
     })
   }
 
   const showRemainingCallsInfo = () => {
+
+    // 📊 [埋点] 对额度感兴趣 (潜在付费用户)
+    if (Taro.uma) Taro.uma.trackEvent('quota_tip_click');
+
     Taro.showModal({
       title: '次数消耗说明',
       content: '每次通知短信消耗0.1次紧急联系次数，每次紧急外呼电话消耗1次外呼次数。内测版暂不支持增加外呼次数，请及时打卡或者仅在必要时使用本产品功能，避免额外的次数浪费。',
@@ -148,6 +175,10 @@ export default function ProfilePage() {
   }
   
   const showPeaceCheckInInfo = () => {
+
+    // 📊 [新增埋点] 点击平安打卡说明
+    if (Taro.uma) Taro.uma.trackEvent('profile_click_safety_info');
+    
     Taro.showModal({
       title: '平安打卡',
       content: '开启平安打卡后，如果您在当天20:00前未打卡，系统会发送短信提醒您在21:00前完成打卡', 
@@ -218,7 +249,11 @@ export default function ProfilePage() {
         </View>
 
         {/* 联系我们 */}
-        <View className='option-item' onClick={() => setIsContactModalOpen(true)}>
+        <View className='option-item' onClick={() => {
+          // 📊 [埋点] 记录用户点击了联系我们
+          if (Taro.uma) Taro.uma.trackEvent('contact_us_click');
+          setIsContactModalOpen(true)}
+        }>
           <Text className='option-label'>联系我们</Text>
         </View>
       </View>
