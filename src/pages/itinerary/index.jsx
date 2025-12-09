@@ -36,12 +36,12 @@ export default function ItineraryListPage() {
       
       const res = await getJourneys();
       // 兼容处理数据结构
-
+         const list = res.data?.data ? res.data.data : (res.data || []);
       // ✅ 埋点：行程列表加载成功
-      if (Taro.uma) Taro.uma.trackEvent('trip_list_load', { status: 'success' });
+      if (Taro.uma) Taro.uma.trackEvent('trip_list_load', { status: 'success',item_count: list.length });
 
 
-      const list = res.data?.data ? res.data.data : (res.data || []);
+   
       
       const formattedList = list.map(item => ({
         id: item.id,
@@ -227,7 +227,7 @@ export default function ItineraryListPage() {
           status: 'success', 
           type: actionType,
           trip_id: newTripId, 
-          has_remark: !!formData.remarks // 追踪是否填写了备注
+          has_remark: formData.remarks ? 'yes' : 'no' // ✅ 这是字符型 // 追踪是否填写了备注
         });
       }
       Taro.showToast({ title: '保存成功', icon: 'success' });

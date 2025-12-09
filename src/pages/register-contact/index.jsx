@@ -1,12 +1,12 @@
 // src/pages/register-contact/index.jsx
 import { useState, useEffect, useRef } from "react"; 
-import { View, Text, Button } from "@tarojs/components";
+import { View, Text, Button,Image } from "@tarojs/components";
 import Taro, { useDidShow, useDidHide } from "@tarojs/taro";
 
 import "./index.scss";
 import ShakeInput from "../../components/ShakeInput";
 import SliderCaptcha from "../../components/SliderCaptcha"; // 自定义滑块组件
-
+import logoImg from '../../assets/logo2.png'
 import { sendCaptcha, verifyLogin, alipayLogin } from "../../services/api";
 import { ALIYUN_SCENE_ID } from "../../config/index";
 
@@ -28,7 +28,6 @@ const ERROR_CODES = {
   CODE_EXPIRED: "VERIFICATION_CODE_EXPIRED",       // 验证码过期
   CODE_INVALID: "VERIFICATION_CODE_INVALID",       // 验证码错误
 };
-
 export default function IndexPage() {
   // ==========================================
   // 2. 状态管理 (State)
@@ -131,7 +130,19 @@ export default function IndexPage() {
       Taro.showToast({ title: "登录状态异常", icon: "none" });
     }
   };
-
+  // 获取 AuthCode 的方法，供 短信 和 支付宝登录 两处复用
+  const getAlipayAuthCode = () => {
+    return new Promise((resolve, reject) => {
+      my.getAuthCode({
+        scopes: 'auth_base',
+        success: (res) => {
+          if (res.authCode) resolve(res.authCode);
+          else reject(new Error("AuthCode is empty"));
+        },
+        fail: (err) => reject(err)
+      });
+    });
+  };
   // ==========================================
   // 5. 模块：滑块验证 (Risk Control)
   // ==========================================
@@ -190,61 +201,65 @@ export default function IndexPage() {
       return;
     }
 
-    try {
+   try {
+      Taro.showLoading({ title: "准备中..." });
+
+      // [新增步骤] 1. 先获取 AuthCode
+      // 这里的 AuthCode 用于后端识别是哪个支付宝用户在请求发短信
+      let authCode = "";
+      try {
+        authCode = await getAlipayAuthCode();
+        console.log("📱 发送短信前获取 authCode 成功:", authCode);
+      } catch (authErr) {
+        console.error("AuthCode 获取失败", authErr);
+        // 如果 AuthCode 获取失败，是否阻止发送？通常建议阻止，否则后端会报错
+        Taro.hideLoading();
+        Taro.showToast({ title: "环境异常，请刷新重试", icon: "none" });
+        return;
+      }
+
       Taro.showLoading({ title: "发送中..." });
 
-      // 优先使用传入的 Token (滑块通过后)，否则用 State 里的
       const tokenToSend = forceToken || sliderVerificationToken;
-      console.log("📤 发送验证码，Token:", tokenToSend || "无");
       
+      // [修改] 2. 发送请求带上 auth_code
       await sendCaptcha({
         phone: phone.trim(),
         scene_id: ALIYUN_SCENE_ID,
-        captcha_verify_param: tokenToSend, // 兼容旧接口
-        verify_token: tokenToSend          // 兼容新接口
+        captcha_verify_param: tokenToSend, 
+        verify_token: tokenToSend,
+        auth_code: authCode 
       });
 
       Taro.hideLoading();
       
-      // 📊 [埋点] 验证码发送成功
       if (Taro.uma) Taro.uma.trackEvent('get_verify_code', { status: 'success' });
       
       Taro.showToast({ title: "验证码已发送", icon: "none" });
-      setEndTime(Date.now() + COUNTDOWN_SECONDS * 1000); // 开始倒计时
-      setSliderVerificationToken(null); // 消耗掉 Token
+      setEndTime(Date.now() + COUNTDOWN_SECONDS * 1000); 
+      setSliderVerificationToken(null); 
 
     } catch (error) {
       Taro.hideLoading();
       console.error("发送失败:", error);
-      
-      // 📊 [埋点] 验证码发送失败
       if (Taro.uma) Taro.uma.trackEvent('get_verify_code', { status: 'failed' });
 
-      // 解析错误信息
       const responseData = error.data || error;
       const errorCode = responseData.code || (responseData.error && responseData.error.code);
       const errorMsg = responseData?.error?.message || "发送失败"; 
 
-      console.log("错误代码:", errorCode);
-
-      // --- 错误处理分支 ---
-      
-      // 情况 A: 需要滑块验证
       if (errorCode === ERROR_CODES.SLIDER_REQUIRED) { 
-        // 如果已经带了 Token 还是报错，说明 Token 无效，停止死循环
         if (forceToken) {
            Taro.showToast({ title: "验证失效，请重试", icon: "none" });
            setSliderVerificationToken(null);
            return;
         }
-        console.log("⚠️ 需要滑块验证");
-        triggerSliderVerification(); // 👈 唤起弹窗
+        console.log("⚠️ 后端要求滑块验证");
+        triggerSliderVerification(); 
       } 
-      // 情况 B: 频率限制
       else if (errorCode === ERROR_CODES.RATE_LIMITED) { 
         Taro.showToast({ title: "今日次数超限，请明天再试", icon: "none" });
       } 
-      // 情况 C: 普通错误
       else {
         Taro.showToast({ title: errorMsg, icon: "none" });
       }
@@ -278,11 +293,23 @@ export default function IndexPage() {
 
     try {
       Taro.showLoading({ title: "登录中..." });
-      
+        // 这里的 AuthCode 用于后端识别是哪个支付宝用户在请求发短信
+      let authCode = "";
+      try {
+        authCode = await getAlipayAuthCode();
+        console.log("验证码校验前获取 authCode 成功:", authCode);
+      } catch (authErr) {
+        console.error("AuthCode 获取失败", authErr);
+        // 如果 AuthCode 获取失败，是否阻止发送？通常建议阻止，否则后端会报错
+        Taro.hideLoading();
+        Taro.showToast({ title: "环境异常，请刷新重试", icon: "none" });
+        return;
+      }
       // 调用登录接口
       const res = await verifyLogin({
         phone: trimmedPhone,
-        verify_code: trimmedCode
+        verify_code: trimmedCode,
+        auth_code: authCode 
       });
       
       const { access_token, user } = extractBusinessData(res);
@@ -326,46 +353,52 @@ export default function IndexPage() {
     }
   };
 
-  // ==========================================
+ // ==========================================
   // 8. 模块：支付宝一键登录 (Alipay)
   // ==========================================
 
-  // 步骤 2: 用加密数据换取 Token
-  const exchangePhoneNumber = async (response) => {
-  try {
-    Taro.showLoading({ title: '登录中...' });
-    
-    let deviceInfo = { platform: 'unknown', model: 'unknown', app_version: '1.0.0' };
-    try { 
-      const sysInfo = Taro.getSystemInfoSync();
-      deviceInfo = {
-        platform: sysInfo.platform || 'unknown',
-        model: sysInfo.model || 'unknown',
-        app_version: sysInfo.version || '1.0.0'
-      };
-    } catch (e) {}
-    response= JSON.parse(response);
-    console.log("消息", response.response,response.sign, deviceInfo);
-    const res = await alipayLogin({
-      response: response.response,
-      sign: response.sign,
-      sign_type: 'RSA2',
-      encrypt_type: 'AES',
-      device: deviceInfo
-    });
-      
+  // [修改点 1] 增加 authCode 入参，并优化 response 解析逻辑
+  const exchangePhoneNumber = async (phoneRes, authCode) => {
+    try {
+      Taro.showLoading({ title: '登录中...' });
+
+      let deviceInfo = { platform: 'unknown', model: 'unknown', app_version: '1.0.0' };
+      try {
+        const sysInfo = Taro.getSystemInfoSync();
+        deviceInfo = {
+          platform: sysInfo.platform || 'unknown',
+          model: sysInfo.model || 'unknown',
+          app_version: sysInfo.version || '1.0.0'
+        };
+      } catch (e) { }
+
+      phoneRes = JSON.parse(phoneRes);
+      const content = phoneRes.response; 
+      const sign = phoneRes.sign;
+
+      console.log("提交给后端的数据:", { content, sign, authCode, deviceInfo });
+
+      const res = await alipayLogin({
+        auth_code: authCode, // [新增] 必传，后端用它换取 UserID
+        response: content,   // 支付宝SDK返回的加密内容体
+        sign: sign,          // 支付宝SDK返回的签名
+        sign_type: 'RSA2',   // 根据后端需求，通常固定
+        encrypt_type: 'AES', // 根据后端需求，通常固定
+        device: deviceInfo
+      });
+
       Taro.hideLoading();
       const { access_token, user } = extractBusinessData(res);
 
       if (access_token) {
         Taro.setStorageSync('accessToken', access_token);
-        
+
         // 📊 [埋点] 支付宝登录成功
         if (Taro.uma) Taro.uma.trackEvent('login_result', { method: 'alipay', status: 'success' });
-        
+
         const successTip = user?.nickname ? `欢迎，${user.nickname}` : "登录成功";
         Taro.showToast({ title: successTip, icon: 'success' });
-        navigateBasedOnStatus(user?.status); 
+        navigateBasedOnStatus(user?.status);
       } else {
         throw new Error("未获取到身份凭证");
       }
@@ -373,48 +406,63 @@ export default function IndexPage() {
     } catch (error) {
       Taro.hideLoading();
       console.error('支付宝登录异常:', error);
-     const errorCode = 
-      error.data?.error?.code ||      // 尝试获取后端自定义的 code (结构一)
-      error.data?.code ||             // 尝试获取后端自定义的 code (结构二)
-      error.statusCode ||             // 尝试获取 HTTP 状态码 (如 400, 500)
-      'UNKNOWN_ALIPAY_ERROR';         // 默认值，如果都找不到则标记为未知
-
-    const msg = error.data?.error?.message || error.message || '登录失败';
-
-    // 📊 [埋点] 支付宝登录失败，新增 error_code 字段
-    if (Taro.uma) {
-      Taro.uma.trackEvent('login_result', { 
-        method: 'alipay', 
-        status: 'fail',
-        error_code: errorCode, // ✅ 新增字段
-        fail_reason: msg 
-      });
-    }
       
+      const errorCode =
+        error.data?.error?.code ||      
+        error.data?.code ||             
+        error.statusCode ||             
+        'UNKNOWN_ALIPAY_ERROR';         
+
+      const msg = error.data?.error?.message || error.message || '登录失败';
+
+      // 📊 [埋点] 
+      if (Taro.uma) {
+        Taro.uma.trackEvent('login_result', {
+          method: 'alipay',
+          status: 'fail',
+          error_code: errorCode, 
+          fail_reason: msg
+        });
+      }
+
       Taro.showToast({ title: msg, icon: 'none' });
     }
   };
 
-  // 步骤 1: 唤起支付宝授权弹窗
   const handleAlipayAuthorize = () => {
     // 📊 [埋点] 点击支付宝授权按钮
     if (Taro.uma) Taro.uma.trackEvent('alipay_auth_start');
+    
     Taro.showLoading({ title: '授权中...' });
+
+    // 步骤 A: 获取手机号加密数据
     my.getPhoneNumber({
-      success: (res) => {
-        console.log("调用支付宝授权接口", res);
-        exchangePhoneNumber(res.response ); 
+      success: (phoneRes) => {
+        console.log("1. 拿到手机号加密数据", phoneRes);
+        
+        // 步骤 B: [新增] 获取 AuthCode (静默授权)
+        // 必须有这一步，后端才能知道“是谁”在请求
+        getAlipayAuthCode().then((authCode) => {
+          console.log("2. 拿到支付宝 AuthCode", authCode);
+          if (!authCode) {
+            Taro.hideLoading();
+            Taro.showToast({ title: '授权失败，请重试', icon: 'none' });
+            // 📊 [埋点] 支付宝授权失败
+            if (Taro.uma) Taro.uma.trackEvent('alipay_auth_fail', { reason: 'no_auth_code' });
+            return;
+          }
+          // 步骤 C: 交换手机号并登录
+          exchangePhoneNumber(phoneRes.response, authCode);
+        });
       },
       fail: (res) => {
         Taro.hideLoading();
-        
         // 📊 [埋点] 支付宝授权失败/取消
         if (Taro.uma) Taro.uma.trackEvent('alipay_auth_fail', { reason: res.errorMessage || 'user_cancel' });
-        
         Taro.showToast({ title: '用户取消授权', icon: 'none' });
       },
     });
-    
+
   };
 
   const onAuthError = () => {
@@ -429,18 +477,28 @@ export default function IndexPage() {
   const isBtnDisabled = displaySeconds > 0;
   const btnText = isBtnDisabled ? `${displaySeconds}s后重试` : "获取验证码";
 
-  return (
+return (
     <View className="index-container">
-      <Text className="page-title">为了使用安否的功能，请填写一些基本信息</Text>
+      
+      {/* 头部：Logo 在左，标题在右 */}
+      <View className="header-section">
+        <View className="title-row">
+            {/* Logo 直接放，不需要圆圈容器 */}
+            <Image className="small-logo-inline" src={logoImg}  />
+            <Text className="header-title font-title">开启您的平安守护</Text>
+        </View>
+        <Text className="header-subtitle">请绑定手机号以注册账号</Text>
+      </View>
 
       <View className="form">
-        {/* --- 手机号输入框 --- */}
+        {/* --- 手机号 --- */}
         <View className="form-item vertical">
           <Text className="form-label">绑定手机号</Text>
           <View className="input-with-btn">
             <ShakeInput
               className="full-input"
               placeholder="请输入手机号"
+              placeholderClass="input-placeholder"
               type="number"
               value={phone}
               isError={isError}
@@ -450,15 +508,18 @@ export default function IndexPage() {
               }}
             />
           </View>
+          {/* 加一条细细的底线，因为没有白背景了，需要线来区分输入区域 */}
+          <View className="input-line"></View>
         </View>
 
-        {/* --- 验证码输入框 --- */}
+        {/* --- 验证码 --- */}
         <View className="form-item vertical">
           <Text className="form-label">验证码</Text>
           <View className="input-with-btn">
             <ShakeInput
               className="full-input"
               placeholder="请输入验证码"
+              placeholderClass="input-placeholder"
               type="number"
               value={code}
               isError={codeError}
@@ -467,24 +528,31 @@ export default function IndexPage() {
                 if (codeError) setCodeError(false);
               }}
             />
+            
             <Button
               className={`get-code-btn-inside ${isBtnDisabled ? "manually-disabled" : ""}`}
               plain
+              hoverClass="none"
               onClick={(e) => handleGetCode(e)}
             >
               {btnText}
             </Button>
           </View>
+          {/* 底线 */}
+          <View className="input-line"></View>
         </View>
       </View>
 
-      {/* --- 底部按钮组 --- */}
+      {/* 底部按钮组 (保持不变) */}
       <View className="button-group">
-        <Button type="primary" className="submit-button" onClick={handleSubmit}>
+        <Button 
+          className="submit-button primary-gradient" 
+          onClick={handleSubmit}
+        >
           下一步
         </Button>
 
-        <Text className="divider-text">- 或者 -</Text>
+        <Text className="divider-text">-或者-</Text>
 
         <Button
           className='submit-button auth-btn'
@@ -497,7 +565,6 @@ export default function IndexPage() {
         </Button>
       </View>
 
-      {/* --- 滑块验证弹窗 (默认隐藏) --- */}
       <SliderCaptcha 
         isVisible={isSliderVisible} 
         onClose={handleSliderClose}

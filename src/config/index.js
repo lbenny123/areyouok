@@ -3,7 +3,8 @@
 // ====== 🌟 核心开关 🌟 ======
 // true = 使用 Mock 数据 (你现在大部分时间用这个)
 // false = 连接真实后端 (等后端写好了，改成 false 即可)
-export const USE_MOCK = false; 
+export const USE_MOCK = true;
+
 
 // 1. 你的 Mock 工具地址 
 export const MOCK_BASE_URL = "https://mock.api.test"; 

@@ -26,7 +26,8 @@ export default function CustomModal({
   confirmType = 'primary',
   confirmMode = 'click',
   onConfirm,
-  onClose
+  onClose,
+  onConfirmClick
 }) {
 
   
@@ -37,7 +38,11 @@ export default function CustomModal({
   // 点击确认
   const handleClick = () => {
     if (confirmMode !== 'click') {
-      // 如果需要长按，则提示
+      // 这就是我们要抓的“误操作”！
+      if (onConfirmClick) {
+        onConfirmClick() 
+      }
+      
       Taro.showToast({ title: '请长按确认', icon: 'none' })
       return
     }
@@ -117,8 +122,6 @@ const handleTouchEnd = () => {
             // 架构层：【宿主层 (DOM/Event)】
             // 7. (修改) 移除 onLongPress，只使用 onTouch 系列
             onClick={handleClick}
-            // onLongPress={handleLongPress} // ⬅️ (删除)
-            // hoverStayTime={500}       // ⬅️ (删除)
             
             // (修改) 绑定新的事件
             onTouchStart={handleTouchStart}

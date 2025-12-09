@@ -1,63 +1,92 @@
-/* 假设你已在 app.scss 中设置了 page 的灰色背景 */
+@use "../../styles/variables" as v;
 
+/* 页面主容器 */
 .login-container {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  height: 100vh; // 占满整个屏幕
+  height: 100vh;
   width: 100%;
   padding: 32px;
-  gap: 40vh;
   box-sizing: border-box;
+  background-color: #f7f8fa;
+  gap: 30vh; /* 上下内容区域间距 */
 }
 
-
-/* 1. 上半部分：Logo 和 Slogan (垂直居中) */
+/* 上半部分：Logo与标题 */
 .content-wrapper {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; // 垂直居中
-  align-items: center; // 水平居中
-  gap: 30px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
 }
 
+/* Logo 图片 */
+.hero-logo {
+  width: 300px;
+  height: 300px;
+  margin-top: 7vh;
+  /* 轮廓投影，增加立体感 */
+  filter: drop-shadow(0 15px 25px rgba(0, 131, 176, 0.25));
+}
+
+/* 主标题 "安否" */
 .logo-text {
-  margin-top: 15vh;
+  margin-top: 10px;
   font-size: 80px;
-  color: #333; // (你需要根据你的暗色/亮色模式调整)
+  color: #00425A; /* 深青黛色 */
+  font-weight: 500;
+  letter-spacing: 12px;
+  margin-right: -12px; /* 修正字间距导致的右侧留白 */
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* 副标题/Slogan */
 .slogan-text {
-  font-size: 30px;
-  color: #888;
-  margin-top: 8px;
+  font-size: 28px;
+  color: #5f7975; /* 灰绿色，弱化视觉权重 */
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin-top: 40px;
 }
 
-/* 2. 底部：协议和按钮 */
+/* 下半部分：协议与按钮 */
 .footer-wrapper {
-  // (它会被 .content-wrapper 推到最下面)
-  width:80vw;
-
+  width: 80vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px; /* 协议与按钮间距 */
 }
 
+/* 协议文本 */
 .agreement-text {
-  font-size: 30px;
+  font-size: 26px;
   color: #999;
-  line-height: 1.6;
-  
-  // text-align: center; // 文本居中
-  margin-bottom: 50px;
+  line-height: 1.5;
+  text-align: center;
+  margin-bottom: 0;
 }
 
+/* 协议链接高亮 */
 .agreement-link {
-  // (关键) 让它看起来像个链接
-  color: #007AFF; 
-  display: inline; // 保持行内
+  color: v.$color-brand-primary;
+  display: inline;
 }
 
+/* 登录按钮 */
 .login-button {
-  width:80vw;
-  border-radius: 24px;
-  // (你的按钮样式)
+  width: 100%;
+  height: 100px;
+  line-height: 100px;
+  font-size: 36px;
+  border-radius: 50px; /* 胶囊形状 */
+  background: v.$gradient-brand;
+  box-shadow: 0 8px 20px rgba(0, 131, 176, 0.3);
+  border: none;
+  color: #fff;
+
+  &::after { border: none; }
 }

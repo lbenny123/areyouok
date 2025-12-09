@@ -181,45 +181,32 @@ export default function ContactPage() {
       return Taro.vibrateShort({ type: 'medium' });
     }
 
-    if (!isEditMode) {
-      Taro.setStorageSync(STORAGE_KEY, contacts);
-
-      // 📊 [埋点 5] 注册成功：记录模式、成功、最终人数
-      if (Taro.uma) {
-        Taro.uma.trackEvent('contact_submit_result', { 
-            mode: trackMode, 
-            status: 'success',
-            count: contacts.length // 重点：看看大家都填几个
-        });
-      }
-      return Taro.switchTab({ url: "/pages/itinerary/index" });
-    }
-
-    // 2. 构建全量替换 Payload
+   // 2. 构建发送给后端的 Payload (两边都需要！)
+    // ------------------------------------------------
     const putContacts = validated.map((c, i) => {
       const contactObject = {
         display_name: c.name,
-        relationship: "Family", // 必传或默认字段
+        relationship: "Family",
         priority: i + 1,
       };
-
-      // 【核心逻辑】如果手机号是明文（用户输入了新值），则发送 phone 字段
-      // 如果手机号是掩码（未修改），则省略 phone 字段，让后端保持原值
       if (c.phone && !c.phone.includes('*')) {
         contactObject.phone = c.phone;
-        // 注意：这里不再发送 phone_masked，因为 API 文档示例使用的是 phone
       }
       return contactObject;
     });
 
-    // 3. 发送 PUT 全量替换请求
+    // 3. 发送请求 (无论是初次还是编辑，都要发！)
+    // ------------------------------------------------
     Taro.showLoading({ title: "保存中" });
     try {
-      // 假设 updateContact 已经修改为发送 PUT 请求到 /v1/contacts
+      // 🚀 核心修改：统一调用 API
       await updateContact({ contacts: putContacts }); 
 
+      // 4. 处理成功后的跳转分歧
+      // ------------------------------------------------
       Taro.hideLoading();
-       // 📊 [埋点 5] 修改成功，记录模式，状态，数量
+      
+      // 埋点
       if (Taro.uma) {
         Taro.uma.trackEvent('contact_submit_result', { 
             mode: trackMode, 
@@ -229,12 +216,23 @@ export default function ContactPage() {
       }
 
       Taro.showToast({ title: "保存成功", icon: "success" });
-      
-      // 4. 成功后重新拉取数据，同步后端最终状态
-      await initData(); 
 
-      setTimeout(() => Taro.navigateBack(), 1000);
-      
+      // 清除本地缓存（因为已经上云了，本地缓存没意义了）
+      Taro.removeStorageSync(STORAGE_KEY);
+
+      if (!isEditMode) {
+        // === 场景 A: 初次登陆 ===
+        // 这里的逻辑可能还需要通知后端更新用户状态（例如从 contact -> active）
+        // 如果 updateContact 接口本身就能触发状态流转，那就直接跳转
+        setTimeout(() => {
+          Taro.switchTab({ url: "/pages/itinerary/index" });
+        }, 1000);
+      } else {
+        // === 场景 B: 编辑模式 ===
+        // 重新拉取数据刷新本地视图（可选），然后返回
+        await initData(); 
+        setTimeout(() => Taro.navigateBack(), 1000);
+      }
     } catch (e) {
       Taro.hideLoading();
       console.error(e);

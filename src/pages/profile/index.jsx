@@ -57,7 +57,7 @@ export default function ProfilePage() {
 
       // B. 设置剩余次数 (取 voice_balance)
       if (data.quotas) {
-        setRemainingCalls(data.quotas.voice_balance || 0)
+        setRemainingCalls(data.quotas.sms_balance )
       }
 
       // C. 设置平安打卡开关
@@ -66,9 +66,10 @@ export default function ProfilePage() {
       }
       
       // 📊 [埋点] 页面曝光，带上剩余次数作为用户标签
-      if (Taro.uma) {
+     if (Taro.uma) {
         Taro.uma.trackEvent('view_profile_page', { 
-            calls_left: data.quotas?.voice_balance || 0 
+            calls_left: data.quotas?.voice_balance || 0,
+            is_safety_on: data.settings?.daily_check_in_enabled ? 'on' : 'off' 
         });
       }
     } catch (error) {
@@ -102,7 +103,10 @@ export default function ProfilePage() {
       // 成功不需要提示，体验更顺滑
     } catch (error) {
       // 3. 如果失败，把开关拨回去
-      setPeaceCheckIn(!newValue)
+      
+      // 📊 [埋点] 平安打卡设置失败
+      if (Taro.uma) Taro.uma.trackEvent('safety_switch_fail');
+
       Taro.showToast({ title: '设置失败，请重试', icon: 'none' })
     }
   }
@@ -238,7 +242,12 @@ export default function ProfilePage() {
         </View>
 
         {/* 删除账号 */}
-        <View className='option-item' onClick={() => setIsDeleteModalOpen(true)}>
+        <View className='option-item' onClick={() =>{
+          // 📊 [埋点] 点击删除账号
+           if (Taro.uma) Taro.uma.trackEvent('account_delete_click');
+           setIsDeleteModalOpen(true)
+          }}
+        >
           <Text className='option-label delete-text'>删除账号并清空数据</Text>
         </View>
 
@@ -253,7 +262,8 @@ export default function ProfilePage() {
           // 📊 [埋点] 记录用户点击了联系我们
           if (Taro.uma) Taro.uma.trackEvent('contact_us_click');
           setIsContactModalOpen(true)}
-        }>
+        }
+        >
           <Text className='option-label'>联系我们</Text>
         </View>
       </View>
@@ -261,7 +271,11 @@ export default function ProfilePage() {
       {/* 删除确认弹窗 */}
       <CustomModal
         isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)} 
+        onClose={() => {
+          // 📊 [埋点] 取消删除账号
+          if (Taro.uma) Taro.uma.trackEvent('account_delete_cancel');
+           setIsDeleteModalOpen(false)} 
+          }
         title=""
         content={"这个操作将清除您的所有用\n户数据、退出登陆并且无法\n恢复，您确认要删除您的账号吗？"}
         confirmText="确认"
@@ -269,6 +283,10 @@ export default function ProfilePage() {
         confirmType="danger" 
         confirmMode="longpress" 
         onConfirm={handleConfirmDelete} // 绑定了真实的删除逻辑
+        onConfirmClick={() => {
+          // 📊 [埋点] 用户误操作，点击了短按确认删除
+           if (Taro.uma) Taro.uma.trackEvent('account_delete_click_short');
+        }}
       />
       
       {/* 联系方式弹窗 */}

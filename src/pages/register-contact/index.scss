@@ -1,5 +1,5 @@
 @use "../../styles/variables" as v;
-// 页面整体居中和基础布局
+
 .index-container {
   min-height: 100vh;
   padding-top: 100px;
@@ -7,123 +7,190 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  background: #f7f8fa;
+  background: #f7f8fa; 
   font-size: 30px;
-  gap: 150px;
+  gap: 90px;
 }
-//下半部分按钮组
-.button-group {
+
+// 头部区域容器
+.header-section {
+  display: flex;
+  flex-direction: column; /* 整体还是从上到下 */
+  align-items: flex-start;
+  width: 90vw;
+  max-width: 550px;
+  margin-bottom: 30px;
+}
+
+// 第一行：Logo 和 标题的容器
+.title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center; /* 垂直居中对齐 */
+  
+  /* 🔴 间距设定 (记住这个数字：16px) */
+  gap: 10px; 
+  
+  margin-bottom: 8px; /* 离副标题的距离 */
+}
+
+// Logo 样式
+.small-logo-inline {
+  /* 🔴 Logo 宽度 (记住这个数字：60px) */
+  width: 120px !important; 
+  height: 120px !important;
+  flex-shrink: 0;
+}
+
+// 主标题
+.header-title {
+  font-size: 40px;
+  font-weight: 500;
+  color: #34495e;
+  letter-spacing: 1px;
+  /* 解决对齐时的视觉微差 */
+  line-height: 1; 
+}
+
+// 副标题 (核心优化)
+.header-subtitle {
+  font-size: 28px;
+  color: #999;
+  
+  /* 🔴 关键：缩进对齐！ */
+  /* 左边距 = Logo宽度(60px) + Gap(16px) = 76px */
+  /* 还可以稍微多加 2px 视觉补偿 */
+  margin-left: 128px; 
+  
+  line-height: 1;
+}
+
+// --- 表单排布 ---
+.form {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 100px;
-
-}
-//输入框组
-.form
-{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    gap:60px;
+  gap: 60px;
 }
 
-
-// 新增：页面标题 (从内联样式移出)
-.page-title {
-
-  font-size: 30px;
-  color: #222;
-  // 确保标题也在 90vw 内，与表单对齐
-  width: 90vw;
-  max-width: 600px; 
-}
-
-// 表单项容器样式
 .form-item {
   display: flex;
   flex-direction: column;
   width: 90vw;
   max-width: 550px;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  padding: 12px 12px 8px 12px;
-  gap: 15px; 
+  
+  /* 🔴 核心修改：去掉白色背景和投影 */
+  background: transparent; 
+  box-shadow: none;
+  border-radius: 0;
+  
+  /* 去掉左右 padding，让输入框贴边 */
+  padding: 0; 
+  gap: 10px; 
 }
 
-//输入框的标题
 .form-label {
   font-size: 30px;
-  color: #333;
-  margin-bottom: 6px;
+  color: #34495e; 
+  font-weight: 500;
+  margin-bottom: 10px;
   text-align: left;
+  padding-left: 10px; /*稍微给一点缩进 */
 }
-//输入框组件
-.full-input {
-  width: 100%;
-  box-sizing: border-box;
-  
-}
-//带按钮的输入框
+
 .input-with-btn {
   position: relative;
   width: 100%;
   display: flex;
   align-items: center;
-  height:80px;
+  height: 85px; 
+  /* 也可以在这里直接加背景色，如果想让输入框本身有点颜色 */
+  /* background: #fff; border-radius: 12px; */ 
 }
 
+/* 🔴 新增：底部分割线 */
+/* 既然去掉了背景，加一条线会让输入区域更明确 */
+.input-line {
+  width: 100%;
+  height: 2px;
+  background-color: #e0e0e0;
+  margin-top: -10px; /* 稍微往上提一点 */
+}
 
-//验证码按钮
+.full-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 32px;
+  color: #333;
+  height: 100%;
+  padding-left: 10px; /* 文字稍微离左边一点 */
+}
+
+.input-placeholder {
+  color: #ccc;
+  font-size: 30px;
+}
+
+// --- 验证码按钮 ---
 .get-code-btn-inside {
   position: absolute;
-  right: 8px;
+  right: 3px; 
   top: 50%;
   transform: translateY(-50%);
   font-size: 30px;
-  color: #409eff;
-  background:transparent;
+  color: v.$color-brand-primary; 
+  background: transparent;
   border: none;
-  padding: 0 8px;
-  height: 65px;
+  padding: 0 10px;
+  height: 65px; 
   line-height: 65px;
-  &.manually-disabled {
-   color: #8a8a8a !important; // 只把文字变灰
-}
-}
-
-
-// 提交按钮样式
-.submit-button {
-  width: 90vw;
-  max-width: 550px;
-  height: 90px;
-  line-height: 90px;
-  font-size: 30px;
-  border-radius: 20px;
-  background: #fff;
-  color: #409eff;
-  box-shadow: 0 2px 8px rgba(64,158,255,0.08);
-  border: 2px solid #409eff;
   
-  // 确保按钮边框不会被伪元素覆盖
-  &::after {
-    border: none;
+  /* 去掉左边框，因为背景透明了，竖线可能不好看，或者改成透明度低的 */
+  /* border-left: 2px solid #e0e0e0; */
+
+  &::after { border: none; }
+  
+  &.manually-disabled {
+    color: #ccccccde !important;
   }
 }
 
-// 支付宝授权按钮样式（主色背景）
-.submit-button.auth-btn {
-  background:v.$color-brand-primary;
-  color: #fff;
-  border: none;
+// --- 底部按钮组 (保持不变) ---
+.button-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 110px;
+  margin-top: 70px;
 }
 
-// 新增：分隔符文字 (从内联样式移出)
+.submit-button {
+  width: 90vw;
+  max-width: 550px;
+  height: 95px;
+  line-height: 95px;
+  font-size: 34px;
+  border-radius: 48px;
+  border: none;
+  &::after { border: none; }
+}
+
+.primary-gradient {
+  background: v.$gradient-brand; 
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 131, 176, 0.3);
+}
+
+.auth-btn {
+  background: rgba(0, 131, 176, 0.08); 
+  color: v.$color-brand-primary; 
+  border: 1px solid rgba(4, 175, 175, 0.51);
+}
+
 .divider-text {
-  color: #888;
+  color: rgba(90, 98, 97, 0.895)  ;
   font-size: 30px;
   text-align: center;
 }

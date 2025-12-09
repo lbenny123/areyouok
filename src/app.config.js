@@ -38,5 +38,21 @@ export default defineAppConfig({
         text: '我的'
       }
     ]
-  }
+  },
+  // window: {
+  //   // 1. 全局背景色：浅灰
+  //   backgroundColor: '#f0f0f0f7', 
+    
+  //   // 2. 导航栏背景色：和全局背景色一模一样！
+  //   // 这样看起来就像没有导航栏一样，但实际上它是存在的
+  //   navigationBarBackgroundColor: '#f0f0f0f7',
+    
+
+  //   navigationBarTextStyle: 'black',
+  //   navigationBarTitleText: '安否',
+    
+  //   // 4. 保持默认样式，不要用 custom
+  //   // 这样支付宝会自动帮你处理列表滚动遮挡的问题
+  //   navigationStyle: 'default',
+  // }
 })

@@ -251,7 +251,7 @@ export const request = async (url, method = "GET", data = {}) => {
       url: BASE_URL + url,
       method,
       data,
-      timeout: 10000,
+      timeout: 100000,
       header: {
         "Content-Type": "application/json; charset=utf-8",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

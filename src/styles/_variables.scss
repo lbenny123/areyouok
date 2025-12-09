@@ -3,13 +3,18 @@
 // 你所有的“魔法数字”都应该在这里统一定义
 
 // --- 1. 颜色 (Colors) ---
-$color-brand-primary: #007AFF; // 品牌主色 (按钮, 链接)
+// $color-brand-primary:  #007AFF; // 品牌主色 (按钮, 链接)
 $color-bg-page: #f0f0f0f7; // 页面背景色
 $color-bg-card: #e1e1e1f7; // 卡片背景色
-$color-text-primary: #222; // 主要文字 (标题)
-$color-text-secondary: #333; // 次要文字 (标签)
+$color-text-primary: #00425A; // 主要文字 (标题)
+$color-text-secondary: #5f7975; // 次要文字 (标签)
 $color-text-placeholder: #888; // 占位符 (分割线)
 $color-text-disabled: #8a8a8a; // 禁用文字 (倒计时)
+// 核心品牌色 (青蓝色)
+$color-brand-primary: #0083B0; 
+
+// 按钮渐变色 (青 -> 蓝)
+$gradient-brand: linear-gradient(135deg, #20B2AA 0%, #0083B0 100%);
 
 // --- 2. 字体大小 (Typography) ---
 $font-size-base: 30px; // 基础字体 (容器)
