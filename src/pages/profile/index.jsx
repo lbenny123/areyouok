@@ -198,26 +198,22 @@ export default function ProfilePage() {
   }
 
   return (
-  <View className='profile-container'>
-    
-    {/* 1. 用户信息卡片 (独立的卡片) */}
-    <View className='user-card-island'>
-      {/* 背景用你的青鸟渐变 */}
-      <View className='user-card-bg' /> 
+    <View className='profile-container'>
       
-      <View className='user-content'>
-        <View className='avatar'>
-          <View className='iconfont icon-yonghu1' /> 
-        </View>
-        <View className='text-info'>
+      {/* 1. 顶部区域：青鸟渐变背景 (无阴影，纯色块) */}
+      <View className='profile-header'>
+        <View className='user-info-section'>
+          <View className='avatar'>
+             {/* 头像图标 */}
+            <View className='iconfont icon-yonghu1' /> 
+          </View>
           <Text className='username'>{userInfo.nickname || '未登录'}</Text>
-          <Text className='subtitle'>开启你的平安守护</Text>
         </View>
       </View>
-    </View>
 
-    {/* 2. 功能列表卡片 (保持不变，只是位置变了) */}
-    <View className='options-card'>
+      {/* 2. 悬浮功能卡片 (阴影极淡) */}
+      <View className='options-card'>
+        
         {/* --- 第一组：重要功能 --- */}
         <View className='option-item'>
           <View className='option-left'>

@@ -13,21 +13,18 @@
 /* 2. 顶部 Header (渐变背景) */
 .profile-header {
   width: 100%;
-  // 稍微减小一点高度，让整体更紧凑
-  height: 380px; 
+  height: 400px; 
+  // 青鸟渐变：薄荷青 -> 天空蓝
+ background: linear-gradient(180deg, #2DD4BF 0%, #0891B2 100%);
   
-  // 使用你确认的最终渐变色 (深海青)
-  background: linear-gradient(180deg, #2DD4BF 0%, #0891B2 100%);
-  
-  // 圆角保持不变，很舒服
+  // 底部圆弧，让页面不那么方正
   border-bottom-left-radius: 48px;
   border-bottom-right-radius: 48px;
   
   display: flex;
   justify-content: center;
   align-items: center;
-  // 减少底部的留白，因为卡片上移的距离变小了
-  padding-bottom: 60px; 
+  padding-bottom: 80px; // 把头像顶上去一点
   box-sizing: border-box;
 }
 
@@ -51,7 +48,8 @@
   
   // 🎨 【修改 1】：极淡的光晕
   // 之前的 0.25 改为 0.15，只有隐约的一层青光
-  box-shadow: 0 8px 24px rgba(8, 145, 178, 0.2);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.15);
+  
   .iconfont {
     color: #0EA5E9; // 图标使用主题蓝
     font-size: 90px;
@@ -67,89 +65,24 @@
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-/* 1. 页面背景 */
-.profile-container {
-  min-height: 100vh;
-  background-color: #F8FAFC; // 统一浅灰背景
-  padding: 30px 24px; // 给整个页面加内边距
-  box-sizing: border-box;
-  padding-bottom: 220px;
-}
-
-/* 不需要 .profile-header 了，删掉它 */
-
-/* 2. 用户信息“岛屿”卡片 */
-.user-card-island {
-  width: 100%;
-  height: 240px;
-  border-radius: 32px;
-  position: relative;
-  overflow: hidden; // 裁剪圆角
-  margin-bottom: 30px; // 与下方列表拉开距离
-  
-  // 投影
-  box-shadow: 0 10px 30px rgba(8, 145, 178, 0.15); 
-
-  // 背景层 (绝对定位，填满卡片)
-  .user-card-bg {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    // 使用你的“深海青”垂直渐变
-    background: linear-gradient(180deg, #2DD4BF 0%, #0891B2 100%);
-    z-index: 0;
-  }
-
-  // 内容层
-  .user-content {
-    position: relative;
-    z-index: 1;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    padding: 0 40px;
-    gap: 30px;
-  }
-}
-
-// 头像微调
-.avatar {
-  width: 140px;
-  height: 140px;
-  background: #FFFFFF;
-  border-radius: 50%;
-  display: flex; justify-content: center; align-items: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  
-  .iconfont { color: #0891B2; font-size: 80px; }
-}
-
-// 文字部分
-.text-info {
-  display: flex;
-  flex-direction: column;
-  .username {
-    font-size: 40px;
-    font-weight: 600;
-    color: #FFFFFF;
-    margin-bottom: 10px;
-  }
-  .subtitle {
-    font-size: 26px;
-    color: rgba(255, 255, 255, 0.8);
-  }
-}
-
-/* 3. 功能列表卡片 (不再重叠) */
+/* 4. 悬浮功能卡片 */
 .options-card {
-  margin-top: 0; // 归零！不再需要负边距
-  margin-left: 0; 
-  margin-right: 0;
+  // 向上重叠覆盖 Header
+  margin-top: -80px; 
+  margin-left: 24px;
+  margin-right: 24px;
   
   background: #FFFFFF;
-  border-radius: 32px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03); // 极淡阴影
-  padding: 10px 0;
+  border-radius: 32px; // 更大的圆角
+  
+  // 🎨 【修改 2】：空气感阴影
+  // 只有 3% 的透明度，并且扩散半径(30px)很大，看起来非常干净
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+  
+  padding: 20px 0; 
+  overflow: hidden;
 }
+
 /* 5. 选项行 */
 .option-item {
   display: flex;
