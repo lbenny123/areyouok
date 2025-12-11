@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react' 
-import { View, Text } from '@tarojs/components'
+import { View, Text,Image } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 
 // 1. 引入所有需要的 API 接口
@@ -310,9 +310,10 @@ export default function ItineraryListPage() {
     setIsFormOpen(false)
     setEditingData(null)
   }
+  const isEmpty = itineraryList.length === 1;
 
   return (
-    <View className='page-container'>
+    <View className={`page-container ${isEmpty ? 'is-empty-page' : ''}`}>
       {/* 如果你之前写了 <CustomNavbar />，记得加在这里 */}
       
       {showCheckedInBanner && (
@@ -322,16 +323,47 @@ export default function ItineraryListPage() {
         </View>
       )}
 
-      <View className='card-list'>
-        {itineraryList.map(item => (
-          <ItineraryCard
-            key={item.id}
-            itinerary={item}
-            onEdit={() => handleOpenEditForm(item)}
-            onCheckIn={() => handleCheckIn(item.id)}
-          />
-        ))}
-      </View>
+     {/* --- 核心修改：条件渲染 --- */}
+      {isEmpty ? (
+        // A. 如果没有行程，显示【青鸟引导页】
+        <View className='empty-state-container'>
+          {/* 1. 一个大图标/插画 */}
+          <View className='empty-icon-wrapper'>
+            <Image 
+              src={require('../../assets/bag.png')} 
+              className='empty-logo' 
+              mode='aspectFit'
+            />
+          </View>
+          
+          {/* 2. 温馨的文字提示 */}
+          <Text className='empty-title'>开启你的第一次报备</Text>
+          <Text className='empty-desc'>
+            还没有行程报备哦~ {'\n'}
+            点击下方 <Text className='highlight'>“+”号按钮</Text> 立即创建
+          </Text>
+
+          {/* 3. 一个跳动的箭头，指向底部的加号 */}
+          <View className='guide-arrow-wrapper'>
+             
+             <Text>点这里</Text>
+             <View className='iconfont icon-arrdown' />
+          </View>
+        </View>
+
+      ) : (
+        // B. 如果有行程，显示【卡片列表】(保持不变)
+        <View className='card-list'>
+          {itineraryList.map(item => (
+            <ItineraryCard
+              key={item.id}
+              itinerary={item}
+              onEdit={() => handleOpenEditForm(item)}
+              onCheckIn={() => handleCheckIn(item.id)}
+            />
+          ))}
+        </View>
+      )}
 
       <ItineraryForm
         isOpen={isFormOpen}

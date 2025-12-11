@@ -1,4 +1,3 @@
-// src/components/ContactCard/index.scss
 @use "../../styles/variables" as v;
 
 // 卡片的“白色背景框”
@@ -6,121 +5,174 @@
   width: 100%; 
   display: flex;            
   flex-direction: column;
-  padding: 20px;
+  padding: 30px 24px; 
   box-sizing: border-box;
   
-  // --- 1. 使用“暖色白” (更亲切) ---
-  background: #fbfbf9; 
+  // --- 1. 解决“太白太刺眼”：使用微弱的灰白渐变 ---
+  // 从顶部的纯白过渡到底部的极淡灰白。
+  // 这样既保持了干净，又有了曲面感，视觉上比纯白柔和很多。
+  background: linear-gradient(180deg, #fcfdfeef 0%, #f7f9fbea 100%);
   
-  // --- 2. 使用“柔和分散”的阴影 (更柔和) ---
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  // --- 2. 解决“没有悬浮感”：使用双层弥散阴影 ---
+  // 第一层阴影（大且淡）：负责营造“浮起”的氛围
+  // 第二层阴影（小且深）：负责勾勒卡片的轮廓，防止边界模糊
+  box-shadow: 
+    0 12px 32px -4px rgba(0, 20, 40, 0.08), 
+    0 4px 12px -2px rgba(0, 20, 40, 0.04);
   
-  // --- 3. (关键) 增加 1px 描边 (收敛“发亮”感) ---
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  // --- 3. 增加质感细节：顶部高光边框 ---
+  // 给顶部加一道亮白色的光，模拟光线从上方打下来的效果，增加立体感
+  border-top: 1px solid rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.02); // 底部稍微暗一点
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
   
-  // --- 4. 你的圆角 ---
-  border-radius: 10px;
-  opacity:90%;
+  // 圆角保持圆润
+  border-radius: 24px; 
+  
+  margin-bottom: 16px; 
 }
+
 .card-header {
   width: 100%; 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top:20px;
-
+  margin-top: 10px;
+  margin-bottom: 20px; /* 拉开标题和表单的距离 */
 }
 
-// 占位符和删除按钮必须有相同的宽度，以便实现标题居中
+// 删除按钮区域
 .delete-btn,
 .delete-placeholder {
-  width: 30px; 
-  padding-right: 35px; 
-  height: auto;
+  width: 50px; /* 加大触控区 */
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* 图标靠右 */
   flex-shrink: 0; 
 }
 
-// 删除按钮样式
-
-.icon-delete{
-  font-size: 45px;
-  color: #242424;  
-  cursor: pointer;
+.icon-delete {
+  font-size: 40px;
+  color:#4a4e51; /* 红色删除图标 */
+&:active {
+    color:#ff4d4f;
+}
 }
 
-// 标题只需要设置文字样式
+// 标题样式
 .card-title {
-  font-weight: bold;
-  color: #111111;
-  font-size: 33px;
-  // 允许标题占据中间所有空间，但因为两侧被占位符限制了，它会自动居中
+  font-weight: 600;
+  // 🔴 优化：使用深灰蓝 (品牌辅助色)
+  color: #34495e; 
+  font-size: 34px;
   flex-grow: 1; 
-  text-align: center; // 确保标题文字在自己的区域内居中
+  text-align: center; 
+  letter-spacing: 2px;
 }
 
-// 卡片内的表单组
-
+// --- 表单区域 ---
 .form-group {
   display: flex;
   flex-direction: column;
-  width:90vw;
-  margin-bottom: 30px;
+  width: 100%; /* 既然父容器已经是 box-sizing，这里 100% 最好 */
+  // 你的 90vw 可能会导致溢出，建议用 100%
+  
+  margin-bottom: 10px;
   box-sizing: border-box;
 }
-.form-label {
-    font-size: 30px;
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* 标签和输入框的间距 */
+  
+  // 🔴 你的 margin: 55px 太大了！
+  // 这会导致卡片被撑得非常长，或者左右被挤压。
+  // 建议改小，或者只保留上下 margin
+  margin: 30px 10px; 
 }
 
-//表单项
-.form-item {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    margin: 55px; 
-    
-  }
-  .error-msg {
-    font-size: 24px;
-    color: #d73739; 
-    padding-left: 4px;
-    // 加上一个小动画让它出现得更自然
-    animation: fadeIn 0.3s ease-in-out;
-  }
+.form-label {
+  font-size: 28px;
+  // 🔴 优化：标签颜色变淡
+  color: #3f6471; 
+  font-weight: 500;
+  padding-left: 10px;
+}
+
+// --- 输入框外层容器 (复刻注册页风格) ---
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 96px;
+  box-sizing: border-box;
+  
+  /* 🔴 核心修改：使用“填充式”背景 */
+  /* 比卡片背景(#fff)深，比页面背景(#f7f8fa)稍微深一点或持平 */
+  background-color: #F2F4F7; 
+  
+  /* 默认无边框，看起来更现代、不杂乱 */
+  border: 2px solid #a5a4a4d2; 
+  border-radius: 16px;
+  padding: 0 24px;
+  
+  transition: all 0.3s ease;
+}
+
+.border-green {
+  border-color: #0083B0 !important;
+  background-color: #FFFFFF;
+}
+// 错误信息
+.error-msg {
+  font-size: 24px;
+  color: #ff4d4f; 
+  padding-left: 10px;
+  margin-top: -10px; // 紧贴输入框下方
+  animation: fadeIn 0.3s ease-in-out;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-5px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.input-wrapper {
-  position: relative; // 关键：作为定位基准
+
+// 眼睛按钮
+.eye-btn {
+  // 不建议绝对定位，建议 Flex 布局
+  // 如果坚持绝对定位，确保不挡住文字
+  position: absolute; 
+  right: 20px;        
+  top: 0;
+  bottom: 0;          
   display: flex;
   align-items: center;
-  width: 100%;
-  height: 90px;
-  box-sizing: border-box;
+  justify-content: center;
+  z-index: 10;        
+
+  .iconfont {
+    font-size: 40px;
+    // 眼睛图标用品牌色
+    color: v.$color-brand-primary; 
+    opacity: 0.8;
+  }
   
+  &:active { opacity: 0.6; }
+}
+/* 在你的 scss 文件最后加上 */
+@keyframes shake-box {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
 }
 
-.eye-btn {
-    position: absolute; // 绝对定位
-    right: 20px;        // 靠右固定
-    top: 0;
-    bottom: 0;          // 高度撑满
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;        // 层级高于输入框
-
-    .eye-text {
-      font-size: 28px;  // 根据你的设计稿调整
-      color: #576b95;   // 典型的链接/操作色
-    }
-    
-    &:active {
-      opacity: 0.6;     // 点击反馈
-    }
-  }
-  .eye-btn .iconfont {
-    font-size: 45px;
-    color: #333; 
-
-  }
+/* 错误状态的样式类 */
+.wrapper-error {
+  border-color: #ff4d4f !important; /* 强制红框 */
+  background-color: #fff2f0 !important; /* 强制淡红背景 */
+  animation: shake-box 0.4s ease-in-out; /* 晃动 */
+}

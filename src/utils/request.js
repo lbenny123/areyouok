@@ -48,7 +48,7 @@ let MOCK_DB = {
   },
   status: "contact",
   quotas: {
-    sms_balance: 100,
+    sms_balance: 10,
     voice_balance: 5, 
   },
   settings: {

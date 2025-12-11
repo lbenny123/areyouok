@@ -1,72 +1,90 @@
 /* 1. 卡片根容器 */
 .itinerary-card {
-  width:100%;
-  background: #fafafa; // 白色背景
-  border: 2px solid #000000; // 黑色边框
-  border-radius: 4px;
-  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.08); // 柔和的阴影
-  padding: 15px 25px;
+  width: 100%;
+  background: #FFFFFF; // 纯白背景
+  
+  // --- 🎨 核心升级 ---
+  // 1. 圆角：更圆润，像一块鹅卵石
+  border-radius: 24px; 
+  
+  // 2. 边框：去掉黑色粗框，改用极细的淡灰边框 (可选，增强精致感)
+  border: 1px solid #F1F5F9; 
+  
+  // 3. 阴影：青鸟风格的核心 —— 淡青色弥散投影
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.08);
+  
+  // 保持你的布局逻辑
+  padding: 30px 30px; //稍微增加一点内边距，更透气
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap:20px;
+  gap: 16px; // 调整间距
+  
+  // 增加一点过渡动画，如果将来有点击效果会很顺滑
+  transition: all 0.3s ease;
 }
 
-/* 2. 卡片上半部分 (只包含 名字 + 编辑按钮) */
+/* 2. 卡片上半部分 (Header) */
 .card-header {
-  width: 100%; // 占满宽度
+  width: 100%; 
   display: flex;
-  justify-content: space-between; // 两端对齐
+  justify-content: space-between; 
+  align-items: flex-start; // 顶部对齐，防止名字换行时按钮跑偏
 }
 
-/* 3. 行程名称 (在 header 里) */
+/* 3. 行程名称 */
 .card-name {
-  font-size: 30px;
-  font-weight: bold;
-  color: #333;
+  font-size: 34px; // 稍微加大字号
+  font-weight: 600; // 600 比 bold(700) 更现代
+  color: #1E293B;   // 深蓝灰，比纯黑更有质感
   
-  // 限制宽度，防止和按钮重叠
   flex: 1; 
-  padding-right: 10px;
-  margin-top: 10px;
+  padding-right: 20px;
+  line-height: 1.4;
   
-  // 名字太长时...
+  // 名字太长时的截断逻辑 (保持你的不变)
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-
 }
 
-/* 4. 编辑按钮 (在 header 里) */
+/* 4. 编辑按钮 */
 .edit-button-wrapper {
-  padding: 5px; // 增大点击热区
+  padding: 10px; // 增大热区
+  margin-right: -10px; // 视觉修正，让它靠边
   cursor: pointer;
-  flex-shrink: 0; // 防止被压缩
-  
-
+  flex-shrink: 0; 
   
   .iconfont.icon-edit {
-    font-size: 35px;
-    color: #333;
-    align-self: flex-end;
+    font-size: 40px;
+    color: #3c4349; // 平时是灰色
+    transition: color 0.2s;
+  }
+  
+  // 点击或激活状态
+  &:active .iconfont.icon-edit {
+    color: #0EA5E9; // 点击变蓝
   }
 }
 
-/* 5. 归来时间 (在 header 外) */
-
-.card-time {
-  font-size: 30px;
-  color: #6b6b6b;
-  width: 100%; // 占满宽度
+/* 5. 归来时间 (新布局：图标 + 文字) */
+.card-time-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
   
-  // 和下面的“打卡按钮”拉开距离
-  margin-bottom: 10px; 
+  
+  .time-text, .card-time { 
+    // 兼容你原来的 className，防止报错
+    font-size: 28px;
+    color: #64748B; // 次级灰
+    font-weight: 400;
+  }
 }
 
-
-/* 6. 下半部分：按钮 */
-
+/* 6. 下半部分：按钮容器 */
 .card-bottom-section {
   width: 100%;
-  margin-bottom: 15px;
+  margin-top: 10px; // 与上面拉开一点距离
+  // 这里不需要 margin-bottom，因为父容器 padding 已经够了
 }

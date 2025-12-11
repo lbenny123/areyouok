@@ -1,97 +1,112 @@
-/* 1. 根容器 (固定在底部) */
+@use "../styles/variables" as v;
+/* 1. 根容器 (布局数值完全保持不变) */
 .tab-bar-container {
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 200px; 
-  
-  //确保它在最上层
-   z-index: 1000;
-  
-  // (重要) 默认情况下，容器本身不接收点击，
-  // 只有里面的按钮接收点击，防止遮挡页面内容
+  z-index: 1000;
   pointer-events: none;
   transition: transform 0.3s ease-in-out;
   &.hidden {
-    // 关键：将整个容器向下推 100%，让它滑出屏幕
-    // (注意：推 100% 是指推它自身的高度)
     transform: translateY(100%); 
   }
 }
 
-/* 2. 灰色横线和白色背景的“包装器” */
+/* 2. 导航栏主体 wrapper */
 .tab-bar-wrapper {
-  // (重要) 把它放在容器的“底部”
+  // --- 布局数值保持不变 ---
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 135px; 
-  background: #FFFFFF;
-  
-  // (重要) 恢复它的点击事件
   pointer-events: auto;
-  
-  // (重要) 用 Flex 布局来放 3 个按钮
   display: flex;
   align-items: center;
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
 
+  // --- 🎨 青鸟风格升级 ---
+  background: #FFFFFF; 
+  
+  // 增加顶部圆角，更加柔和
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+
+  // 阴影：使用极淡的青灰色阴影，干净透亮
+  box-shadow: 0 -8px 24px rgba(15, 118, 110, 0.06); 
 }
 
 /* 3. “行程”和“我的”按钮 */
 .tab-item {
-  flex: 1; // 左右两个按钮平分空间
+  flex: 1; 
   display: flex;
   justify-content: center;
   align-items: center;
   
   .iconfont {
-    font-size:75px; // 图标大小
-    color: #000000; // 未选中颜色
+    font-size: 75px; 
+    transition: all 0.3s ease;
+    
+    // --- 🎨 未选中状态 ---
+    // 这种灰中带一点点冷调，比纯灰更有质感
+    color: #94A3B8; 
   }
   
-  // 选中时的样式
+  // --- 🎨 选中状态 ---
   &.active .iconfont {
-    color: #007AFF; // 你的主题色
+    // 使用青鸟的主色调 (Teal/Cyan)
+    color: v.$color-brand-primary; 
+    
+    // 选中时图标稍微向上浮动一点点，更有交互感（可选）
+    transform: translateY(-2px);
+    // 加一点点发光感
+    text-shadow: 0 4px 8px rgba(14, 165, 233, 0.25);
   }
 }
 
-/* 4. “+”号按钮的“占位符” */
-
+/* 4. “+”号按钮的“占位符” (布局数值完全保持不变) */
 .plus-button-wrapper {
-  // 宽度等于凸起按钮的宽度
   width: 140px;
   height: 100%;
-  
-  // (重要) 用来定位“+”按钮
   position: relative;
-  
 }
 
 /* 5. (关键) “+”号按钮本身 */
 .plus-button {
+  // --- 布局数值完全保持不变 ---
   width: 140px;
   height: 140px;
-  background: #007AFF; // 你的主题色
-  border-radius: 50%; // 圆形
-  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.4);
-  // border: 2px solid #000000;
-  
-  // 图标居中
+  // border-radius: 50%; // 圆形 (下面覆盖了)
+  border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
-  
-  // (关键) “凸起”的实现
   position: absolute;
-  left: 50%; // 居中
-  transform: translateX(-50%); // 居中
-  top: -70px; // 向上“凸起”40px
+  left: 50%; 
+  transform: translateX(-50%); 
+  top: -70px; 
+  
+  // --- 🎨 青鸟风格核心 ---
+  
+  // 1. 渐变背景：青色 -> 天蓝色 (模仿青鸟羽毛)
+  // 之前的蓝色太深，这个更清透
+  background: v.$gradient-brand;
+  
+  // 2. 弥散投影：使用青色系的投影，而不是黑色
+  // 这样按钮看起来是“发着青光”浮在上面的
+  box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
+  
+  // 点击效果
+  &:active {
+    transform: translateX(-50%) scale(0.95);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+  }
   
   .iconfont {
     font-size: 70px;
     color: #FFFFFF;
+    // 纯白图标 + 轻微投影
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 }

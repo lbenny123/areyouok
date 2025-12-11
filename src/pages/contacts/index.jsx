@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import Taro, { useRouter } from "@tarojs/taro";
-import { View, Button } from "@tarojs/components";
+import { Text,View, Button } from "@tarojs/components";
 import ContactCard from "../../components/ContactCard";
 import {
   getContacts, 
@@ -36,7 +36,9 @@ export default function ContactPage() {
     phone: "",
     isDraft: true,
     isNameError: false,
-    isPhoneError: false
+    isPhoneError: false,
+    nameErrorMsg: "", // ✨ 新增初始化
+    phoneErrorMsg: "" // ✨ 新增初始化
   });
 
   // --- 2. 数据拉取：只在组件挂载时执行一次 ---
@@ -85,7 +87,9 @@ export default function ContactPage() {
           priority: i + 1,
           title: getTitle(i),
           isNameError: false,
-          isPhoneError: false
+          isPhoneError: false,
+          nameErrorMsg: "", // ✨ 新增初始化
+          phoneErrorMsg: "" // ✨ 新增初始化
         }));
         setContacts(mapped);
       } else {
@@ -153,18 +157,62 @@ export default function ContactPage() {
 
   const handleSubmit = async () => {
     // 1. 校验 (保持不变)
-    let hasError = false;
+   let hasError = false;
     const validated = contacts.map(c => {
-      let ne = !c.name?.trim();
-      let pe = !c.phone;
-      const isMasked = c.phone && c.phone.includes('*');
-      if (!pe && !isMasked && !/^1\d{10}$/.test(c.phone)) pe = true;
+      // ------------------------------------------------
+      // A. 姓名校验 (动态报错)
+      // ------------------------------------------------
+      const nameVal = c.name?.trim() || "";
+      let ne = !nameVal; // 判断是否为空
+      let currentNameMsg = '请填写称呼';
 
+      if (!ne) {
+        // 校验：仅限中英文(含空格) 且 长度<=20
+        const isNameFormatValid = /^[\u4e00-\u9fa5a-zA-Z\s]+$/.test(nameVal);
+        const isNameLengthValid = nameVal.length <= 20;
+
+        if (!isNameFormatValid || !isNameLengthValid) {
+          ne = true;
+          currentNameMsg = '称呼请填中文或英文且在20字符内';
+        }
+      }
+
+      // ------------------------------------------------
+      // B. 手机号校验 (动态报错)
+      // ------------------------------------------------
+      const phoneVal = c.phone || "";
+      let pe = false;
+      let currentPhoneMsg = "";
+
+      if (!phoneVal) {
+        // 情况1：没填
+        pe = true;
+        currentPhoneMsg = "请填写手机号";
+      } else {
+        // 情况2：填了，检查格式
+        const isMasked = phoneVal.includes('*'); // 兼容带星号的旧数据
+        const isPhoneFormatValid = /^1\d{10}$/.test(phoneVal); // 11位手机号
+
+        if (!isMasked && !isPhoneFormatValid) {
+          pe = true;
+          currentPhoneMsg = "请填写正确格式的手机号";
+        }
+      }
+
+      // ------------------------------------------------
+      // C. 汇总状态
+      // ------------------------------------------------
       if (ne || pe) hasError = true;
+      
       return { 
         ...c, 
-        isNameError: ne, nameErrorMsg: ne ? '必填' : '',
-        isPhoneError: pe, phoneErrorMsg: pe ? '必填或格式错' : ''
+        // 姓名错误状态
+        isNameError: ne, 
+        nameErrorMsg: ne ? currentNameMsg : '',
+        
+        // 手机错误状态
+        isPhoneError: pe, 
+        phoneErrorMsg: pe ? currentPhoneMsg : '' 
       };
     });
 
@@ -251,8 +299,13 @@ export default function ContactPage() {
 
   return (
     <View className="index-container">
-      <View className="form-description">请填写至少一个紧急联系人。</View>
-      
+     <View className="form-description">
+    <Text className="desc-title">紧急联系人</Text>
+  {/* 这里的文字虽然长一点，但因为我们有 padding，它会自动换行，居中显示其实很好看 */}
+    <Text className="desc-sub">
+    若您未按时打卡，我们将顺次联系以下人员以确认您的安全
+     </Text>
+</View>
       {!loading && (
         <View className="form-item-list">
           {contacts.map((c, i) => (

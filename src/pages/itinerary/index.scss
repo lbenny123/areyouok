@@ -1,69 +1,184 @@
 @use "../../styles/variables" as v;
-/* 行程报备页 根容器 */
+
+/* 1. 行程报备页 根容器 */
 .page-container {
+  &.is-empty-page {
+    background-color: #f0f1f2 !important; // 纯白背景
+    }
   min-height: 100vh;
   box-sizing: border-box; 
-  background-color: #f7f7f7; // (推荐) 统一页面背景色
+  
+  // --- 🎨 样式升级 ---
+  // 背景色：使用更干净、带一点点冷色调的“云雾灰”，
+  // 这比纯灰(#f7f7f7)更能衬托“青鸟”系的蓝绿色
+  background-color:v.$color-bg-page; 
 
-  // ⬇️⬇️ (这是你必须添加的“关键”代码) ⬇️⬇️
-  // 必须设置 position: relative，
-  // 这样 CheckInOverlay 组件的 'position: absolute' 才能找到“锚点”
+  // (关键) 必须设置 position: relative，给浮层做锚点
   position: relative; 
   
-  // --- 以下是你自己的 Flex 布局 (非常好，已保留) ---
-  padding: 0 16px 16px 16px; // (来自你的代码)
+  // --- 布局保持不变 (Flex) ---
+  padding: 0 16px 16px 16px; 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  
+ 
 }
 
-/* 2. (新增) “今天已经平安打卡” 的提示条 */
-// (你的 JS 里用到了 showCheckedInBanner, 所以必须有这个样式)
+/* 2. (核心) “今天已经平安打卡” 的提示条 */
 .peace-checkin-banner {
-  top: 0;   // 2. 贴在屏幕顶部
-  left: 0;  // 3. 贴在屏幕左侧
-  width: 100vw; // 4. 宽度 100%
-
-  
-  // 6. (新增) 添加阴影，增强“悬浮”感
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
-
-  // --- (保留你的样式) ---
+  // --- 布局定位保持不变 ---
+  top: 0;   
+  left: 0;  
+  width: 100vw; 
   height: 100px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  background-color: #cbf2d2;
- 
   box-sizing: border-box;
   margin-bottom: 20px;
-}
-.icon-damuzhi {
-  font-size: 56px;
-  margin-right: 19vw;
-  margin-left: 50px;
-}
-.success-text {
-   font-size: 50px;
-  font-weight: 500;
-  color: #1c1c1c;
-  margin-left: 60px;
+
+  // --- 🎨 青鸟风格升级 ---
+  
+  // 1. 背景：使用与底部“+”号按钮同款的渐变色
+  // (从左侧的薄荷青 渐变到 右侧的天空蓝)
+  background: linear-gradient(90deg, #2DD4BF 0%, #0EA5E9 100%);
+  
+  // 2. 阴影：添加弥散光影，让 Banner 看起来像一条发光的彩带
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+  
+  // 3. 文字颜色：渐变底色配纯白文字最清晰
+  color: #FFFFFF;
+
+  // 图标样式
+  .iconfont.icon-damuzhi {
+    font-size: 56px;
+    margin-right: 19vw; // 保持你的布局
+    margin-left: 50px;  // 保持你的布局
+    color: #FFFFFF;     // 强制纯白
+  }
+
+  // 文字样式
+  // 注意：你的 JS 写的是 className='text'，但 CSS 之前写的是 .success-text
+  // 这里我修正为匹配你的 JS 类名，同时保留你的字体设置
+  .text {
+    font-size: 36px;    // 稍微调整大小以适应手机屏，太大容易换行
+    font-weight: 500;
+    color: #FFFFFF;     // 强制纯白
+    margin-left: 10px;  // 微调间距
+    letter-spacing: 1px; // 增加字间距，显得更精致
+  }
 }
 
-/* 3. 卡片列表容器 (来自你的代码，非常好) */
+/* 3. 卡片列表容器 */
 .card-list {
   margin-top: 24px;
   width: 93vw;
   display: flex;
   flex-direction: column;
-
   
-  /* (来自你的代码) 自动在所有卡片之间增加 20px 的垂直间距 */
+  /* 自动在所有卡片之间增加 20px 的垂直间距 */
   gap: 20px;
   
-  /* (来自你的代码) 
-   为底部的“自定义 Tab Bar” 留出空间 (非常好)
+  /* (重要调整) 
+     你的新导航栏容器高度是 200px (wrapper 135px)，
+     所以底部必须留出足够的空间，否则最后一个卡片会被挡住划不到。
+     建议设为 220px (200px + 20px 缓冲)
   */
-  padding-bottom: 100px; 
+  padding-bottom: 220px; 
+}
+//引导页样式
+/* --- 空状态引导页 (Empty State) --- */
+/* --- 空状态引导页 (Logo版) --- */
+/* --- 空状态引导页 (Logo 悬浮版) --- */
+.empty-state-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 150px; // 留出底部导航空间
+  width: 100%;
+  
+  // 1. Logo 的“光晕底座”
+  .empty-icon-wrapper {
+    width: 600px;
+    height: 600px;
+    
+    // (关键修改) 
+    // 不使用实心背景，改用“径向渐变”。
+    // 效果：中心有点淡淡的青色，向外扩散变透明，像一团光。
+    // background: radial-gradient(circle, rgba(45, 212, 191, 0.15) 0%, rgba(255, 255, 255, 0.011) 80%);
+    
+    border-radius: 50%; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    
+    // // (关键修改)
+    // // 增加一层大范围的模糊投影，增强“悬浮”的效果
+    // // 颜色是青色(#2DD4BF) 和 蓝色(#0EA5E9) 的混合
+    // box-shadow: 0 0 40px rgba(14, 165, 233, 0.15); 
+    
+    // 2. Logo 图片本身
+    .empty-logo {
+      width: 500px;  // 根据你Logo的实际形状调整大小
+      height: 500px; 
+      // 保持原图色彩，不做任何滤镜处理，确保清晰
+      display: block;
+    }
+  }
+
+  // 3. 标题文字
+  .empty-title {
+    font-size: 36px;
+    font-weight: 600;
+    color: #334155; // 深灰
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  // 4. 描述文字
+  .empty-desc {
+    font-size: 28px;
+    color: #94A3B8; // 浅灰
+    text-align: center;
+    line-height: 1.6;
+    
+    .highlight {
+      color: v.$color-brand-primary; // 天蓝色高亮
+      font-weight: 500;
+      margin: 0 4px;
+    }
+  }
+  
+  // 5. 动态箭头 (保持之前的跳动动画)
+  .guide-arrow-wrapper {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0.8;
+    
+    animation: bounce 2s infinite ease-in-out;
+    
+    .iconfont {
+      font-size: 48px;
+      color: v.$color-brand-primary;
+      margin-bottom: 8px;
+    }
+    
+    text {
+      font-size: 24px;
+      color:v.$color-brand-primary;
+    }
+  }
+}
+
+// 动画定义 (如果刚才还没加的话，记得加上)
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(15px); }
 }

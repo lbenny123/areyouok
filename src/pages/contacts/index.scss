@@ -1,63 +1,110 @@
 @use "../../styles/variables" as v;
 
+/* 确保变量里有这两个定义，如果没有请手动加上： */
+/* $color-brand-primary: #0083B0; */
+/* $gradient-brand: linear-gradient(135deg, #20B2AA 0%, #0083B0 100%); */
+
 .index-container {
   min-height: 100vh;
   
-  padding-top: 55px;
+  /* ✅ 保留你调好的顶部距离 */
+  padding-top: 55px; 
   
-  // 核心：让所有内容居中
   display: flex;
   flex-direction: column;
   align-items: center; 
   justify-content: flex-start;
   
-  background: v.$color-bg-page;
+  /* 背景色统一为浅灰 */
+  background: v.$color-bg-page; 
   font-size: v.$font-size-base; 
   
-  // 关键：统一设置页面元素间的垂直间距
-  gap: v.$spacing-m; // 使用中号间距分隔卡片、按钮等元素
+  /* ✅ 保留你的间距 */
+  gap: v.$spacing-m; 
 }
-
 .form-description {
-  width: 95vw;
-  font-size: 30px;
-  line-height: 1.5;
-  color: #242424;
-  margin-bottom: 20px;
-}
-
-// 容器：用于包裹卡片列表，让它们对齐
-.form-item-list {
-  width:95vw;
+  /* 🔴 修复布局：不再写死 95vw，防止溢出 */
+  width: 100%;
+  padding: 10px 60px 20px; /* 左右留出呼吸空间 */
+  box-sizing: border-box;
+  
   display: flex;
   flex-direction: column;
-  gap: 30px; // 【卡片之间】的间距
+  align-items: center; /* 居中对齐 */
+  
+  /* 去掉以前的边框和背景 */
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  .desc-title {
+    font-size: 40px;     /* 大标题字号 */
+    font-weight: 600;    /* 加粗 */
+    color: #1a1a1a;      /* 深黑，强调层级 */
+    margin-bottom: 12px; /* 标题和副标题的间距 */
+    letter-spacing: 2px;
+  }
+
+  .desc-sub {
+    font-size: 26px;     /* 副标题字号 */
+    color: #727d8e;      /* 使用高级灰蓝，不抢眼 */
+    line-height: 1.5;
+    text-align: center;  /* 文字居中 */
+  }
+}
+/* 容器 */
+.form-item-list {
+  width: 95vw;
+  display: flex;
+  flex-direction: column;
+  gap: 30px; 
 }
 
-// 按钮组样式
+/* --- 添加按钮 (+ 添加联系人) --- */
+/* 设计思路：把它做成一个“白色的虚位卡片”，引导点击 */
 .add-button {
   width: 100%; 
   height: 150px;
-  /* 让行高等于高度，文字会自动垂直居中 */
   line-height: 150px;
   text-align: center;
-  border-radius: 10px;
-  color:#595959;
-  background-color: #fdfdfdee;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-radius: 16px; /* 和卡片圆角一致 */
+  
+  /* 🔴 创意修改 4：去背景，改虚线 */
+  background-color: transparent; /* 透明背景 */
+  
+  /* 品牌青色的虚线边框 */
+  border: 4px dashed rgba(0, 125, 162, 0.366); 
+  
+  /* 文字颜色 */
+  color: v.$color-brand-primary;
   font-size: 30px;
-  opacity: 70%;
+  font-weight: 500;
+  
+  /* 去掉投影，因为它不是实体 */
+  box-shadow: none;
+  opacity: 1; /* 确保文字清晰 */
+  
+  /* 交互效果 */
+  &:active {
+    background-color: rgba(0, 131, 176, 0.05); /* 点击时微亮 */
+  }
+  
+  &::after { border: none; }
 }
+/* --- 提交按钮 (视觉重心) --- */
 .submit-button {
+  /* ... 保持之前的渐变青色样式 ... */
   width: 90vw; 
   height: 100px;
-  /* 让行高等于高度，文字会自动垂直居中 */
   line-height: 100px;
   text-align: center;
-  border-radius: 20px;
-  background-color: v.$color-brand-primary;
+  border-radius: 50px; /* 全圆角胶囊 */
+  background: v.$gradient-brand;
+  box-shadow: 0 10px 30px rgba(0, 131, 176, 0.3);
   color: white;
-  font-size: 35px;
-  font-weight: bold;
+  font-size: 34px;
+  font-weight: 500;
   margin-bottom: 150px;
+  border: none;
+  &::after { border: none; }
 }

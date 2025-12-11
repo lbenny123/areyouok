@@ -494,35 +494,35 @@ return (
         {/* --- 手机号 --- */}
         <View className="form-item vertical">
           <Text className="form-label">绑定手机号</Text>
-          <View className="input-with-btn">
+         <View className={`input-with-btn ${isError ? 'error-border' : ''}`}>
             <ShakeInput
               className="full-input"
               placeholder="请输入手机号"
               placeholderClass="input-placeholder"
               type="number"
               value={phone}
-              isError={isError}
+              isError={isError} // 这个传给子组件，让子组件摇晃
               onInput={(e) => {
                 setPhone(e.detail.value);
                 if (isError) setIsError(false);
               }}
             />
           </View>
-          {/* 加一条细细的底线，因为没有白背景了，需要线来区分输入区域 */}
-          <View className="input-line"></View>
         </View>
 
         {/* --- 验证码 --- */}
         <View className="form-item vertical">
           <Text className="form-label">验证码</Text>
-          <View className="input-with-btn">
+          
+          {/* 🔴 核心修改：在这里判断 codeError */}
+          <View className={`input-with-btn ${codeError ? 'error-border' : ''}`}>
             <ShakeInput
               className="full-input"
               placeholder="请输入验证码"
               placeholderClass="input-placeholder"
               type="number"
               value={code}
-              isError={codeError}
+              isError={codeError} // 让子组件摇晃
               onInput={(e) => {
                 setCode(e.detail.value);
                 if (codeError) setCodeError(false);
