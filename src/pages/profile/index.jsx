@@ -198,35 +198,39 @@ export default function ProfilePage() {
   }
 
   return (
-    <View className='profile-container'>
+  <View className='profile-container'>
+    
+    {/* 1. 用户信息卡片 (独立的卡片) */}
+    <View className='user-card-island'>
+      {/* 背景用你的青鸟渐变 */}
+      <View className='user-card-bg' /> 
       
-      {/* 1. 顶部区域：青鸟渐变背景 (无阴影，纯色块) */}
-      <View className='profile-header'>
-        <View className='user-info-section'>
-          <View className='avatar'>
-             {/* 头像图标 */}
-            <View className='iconfont icon-yonghu1' /> 
-          </View>
+      <View className='user-content'>
+        <View className='avatar'>
+          <View className='iconfont icon-yonghu1' /> 
+        </View>
+        <View className='text-info'>
           <Text className='username'>{userInfo.nickname || '未登录'}</Text>
+          <Text className='subtitle'>开启您的平安守护</Text>
         </View>
       </View>
+    </View>
 
-      {/* 2. 悬浮功能卡片 (阴影极淡) */}
-      <View className='options-card'>
-        
-        {/* --- 第一组：重要功能 --- */}
+    <View className='options-card'>
+    
+        {/* --- 第一组 --- */}
         <View className='option-item'>
           <View className='option-left'>
+            <Text className='option-label'>平安打卡</Text>
             <View className='icon-wrapper'>
               <View className='iconfont icon-info' onClick={showPeaceCheckInInfo} />
             </View>
-            <Text className='option-label'>平安打卡</Text>
           </View>
           <Switch 
             className='option-switch'
             checked={peaceCheckIn} 
             onChange={handleTogglePeace} 
-            color="#0EA5E9" // 青鸟蓝
+            color="#1b97a4ff"
           />
         </View>
 
@@ -234,43 +238,43 @@ export default function ProfilePage() {
            <View className='option-left'>
             <Text className='option-label'>紧急联系人设置</Text>
           </View>
-          <View className='iconfont icon-arrow-right' />
+         
         </View>
 
         <View className='option-item'>
            <View className='option-left'>
               <Text className='option-label'>剩余紧急联系次数</Text>
+              <View className='iconfont icon-info' onClick={showRemainingCallsInfo} />
            </View>
            <View className='option-right-content'>
               <Text className='info-text'>{remainingCalls}</Text>
-              <View className='iconfont icon-info' onClick={showRemainingCallsInfo} />
            </View>
         </View>
         
-        {/* --- 分割线 (视觉留白) --- */}
-        <View className='divider-space' />
 
-        {/* --- 第二组：通用功能 --- */}
+        {/* --- 以前的第二组，现在直接连着写 --- */}
         <View className='option-item' onClick={goToAgreement}>
-          <Text className='option-label'>隐私协议</Text>
+          <Text className='option-label'>隐私和用户服务协议</Text>
           <View className='iconfont icon-arrow-right' />
         </View>
+         {/* 删除账号：现在它看起来就像列表的最后一行，没有额外的间隔了 */}
+         <View className='option-item delete-item' onClick={() => setIsDeleteModalOpen(true)}>
+          <Text className='option-label delete-text'>删除账号并清空数据</Text>
+        </View>
+        <View className='option-item'>
+          <Text className='option-label'>当前版本</Text>
+          <Text className='info-text'>{version}</Text>
+        </View>
+
+
 
         <View className='option-item' onClick={() => setIsContactModalOpen(true)}>
           <Text className='option-label'>联系我们</Text>
           <View className='iconfont icon-arrow-right' />
         </View>
         
-        <View className='option-item'>
-          <Text className='option-label'>当前版本</Text>
-          <Text className='info-text'>{version}</Text>
-        </View>
-
-         {/* 删除账号 (红色) */}
-         <View className='option-item delete-item' onClick={() => setIsDeleteModalOpen(true)}>
-          <Text className='option-label delete-text'>删除账号</Text>
-        </View>
-
+        
+        
       </View>
       {/* 删除确认弹窗 */}
       <CustomModal

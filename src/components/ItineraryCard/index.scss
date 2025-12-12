@@ -14,7 +14,7 @@
   box-shadow: 0 8px 24px rgba(14, 165, 233, 0.08);
   
   // 保持你的布局逻辑
-  padding: 30px 30px; //稍微增加一点内边距，更透气
+  padding: 30px 35px; //稍微增加一点内边距，更透气
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -51,12 +51,13 @@
 /* 4. 编辑按钮 */
 .edit-button-wrapper {
   padding: 10px; // 增大热区
-  margin-right: -10px; // 视觉修正，让它靠边
+  margin-right: -15px; // 视觉修正，让它靠边
+  margin-top: -12px;
   cursor: pointer;
   flex-shrink: 0; 
   
   .iconfont.icon-edit {
-    font-size: 40px;
+    font-size: 37px;
     color: #3c4349; // 平时是灰色
     transition: color 0.2s;
   }
@@ -71,7 +72,7 @@
 .card-time-row {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 50px;
   
   
   .time-text, .card-time { 

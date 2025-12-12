@@ -25,6 +25,7 @@ export default function ItineraryListPage() {
   const [showOverlay, setShowOverlay] = useState(false)
   const [showCheckedInBanner, setShowCheckedInBanner] = useState(false)
   const [checkInStatus, setCheckInStatus] = useState('checking');
+  
 
   // ==========================================
   // 1. 行程列表数据加载
@@ -310,7 +311,7 @@ export default function ItineraryListPage() {
     setIsFormOpen(false)
     setEditingData(null)
   }
-  const isEmpty = itineraryList.length === 1;
+  const isEmpty = itineraryList.length === 2;
 
   return (
     <View className={`page-container ${isEmpty ? 'is-empty-page' : ''}`}>
@@ -330,14 +331,14 @@ export default function ItineraryListPage() {
           {/* 1. 一个大图标/插画 */}
           <View className='empty-icon-wrapper'>
             <Image 
-              src={require('../../assets/bag.png')} 
+              src={require('../../assets/map.png')} 
               className='empty-logo' 
               mode='aspectFit'
             />
           </View>
           
           {/* 2. 温馨的文字提示 */}
-          <Text className='empty-title'>开启你的第一次报备</Text>
+          <Text className='empty-title'>开启您的第一次报备</Text>
           <Text className='empty-desc'>
             还没有行程报备哦~ {'\n'}
             点击下方 <Text className='highlight'>“+”号按钮</Text> 立即创建

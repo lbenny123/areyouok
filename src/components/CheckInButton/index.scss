@@ -37,22 +37,22 @@
   /* --- 状态 1：未打卡 (Pending) - 青鸟风格 --- */
   &.pending {
     // 默认文字颜色 (深蓝灰)
-   color: #475569; 
+   color: #3d74b8; 
     
-    // 🎨 【调整点 1】：更清透的渐变
+    // 🎨 【调整点 1】：更清透的渐变z
     background-image: linear-gradient(
       to right,
       // 左半边 (蓄力后的颜色): 马卡龙青 -> 柔和天蓝 (降低饱和度)
       #5EEAD4 0%, #60A5FA 50%,  
       
       // 右半边 (默认底色): 极淡的云雾白，带一点点蓝
-      #e2eef5  50%, #e2eef5 100% 
+      #b5e0e8  50%, #d3f1f4 100% 
     );
   }
 
   /* --- 状态 2：已超时 (Overdue) - 柔和警示 --- */
   &.overdue {
-  color: #E11D48; 
+  color: #d75757; 
     
     // 🎨 【调整点 2】：不再是刺眼的纯红，而是暖珊瑚色
     background-image: linear-gradient(
@@ -61,7 +61,7 @@
       #FDA4AF 0%, #FB7185 50%, 
       
       // 右半边 (默认底色): 极淡的粉白
-      #FFF1F2 50%, #FFF1F2 100% 
+      #fbd8da 50%, #ffe8e9 100% 
     );
   }
   
@@ -85,8 +85,8 @@
   &.completed {
     // 完成后变成简单的淡灰背景 + 灰色文字
     background-image: none;
-    background-color: #E2E8F0;
-    color: #94A3B8;
+    background-color: #ebf1f7;
+    color: #8992a0;
     // 重置属性
     background-size: 100% 100%;
     background-position: 0 0;
@@ -101,27 +101,30 @@
     }
   }
 }
-
-/* --- 动画：果冻抖动 + 青色光晕 --- */
+/* --- 动画：果冻抖动 + 金色光晕 --- */
 @keyframes celebration-jiggle-glow {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+    /* 初始透明 */
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); 
   }
   30% {
     transform: scale(1.05) rotate(-3deg);
-    // 爆发光晕 (Cyan/Teal)
-    box-shadow: 0 0 30px 10px rgba(45, 212, 191, 0.6); 
+    /* 🌟 爆发光晕 (Gold) - 核心修改在这里 */
+    /* 255, 215, 0 是金色的 RGB，0.6 是透明度 */
+    box-shadow: 0 0 30px 10px rgb(255, 243, 109); 
   }
   50% {
-    transform: scale(1.05) rotate(3deg);
+    transform: scale(1.05) rotate(3deg); 
   }
   70% {
-    transform: scale(1.02) rotate(-2deg);
-    box-shadow: 0 0 15px 5px rgba(45, 212, 191, 0.3);
+    transform: scale(1.02) rotate(-2deg); 
+    /* 光晕减弱 */
+    box-shadow: 0 0 15px 5px rgba(255, 215, 0, 0.3);
   }
   100% {
     transform: scale(1) rotate(0);
-    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+    /* 结束透明 */
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
   }
 }

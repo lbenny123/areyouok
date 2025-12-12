@@ -49,6 +49,7 @@ export default function ContactCard(props) {
 return (
     <View className="contact-card">
       <View className="card-header">
+        {showDelete && <View className="delete-placeholder" />}
         <Text className="card-title">{title}</Text>
         {showDelete && (
           <View className="delete-btn" onClick={onDelete}>
@@ -99,7 +100,7 @@ return (
           setActiveField('phone'); // 执行变绿逻辑
         }}
               onBlur={() => setActiveField(null)}
-             />
+            />
             <View className="eye-btn" onClick={() => setShowReal(!showReal)}>
               {showReal ? 
                 <View className="iconfont icon-yanjing" /> : 

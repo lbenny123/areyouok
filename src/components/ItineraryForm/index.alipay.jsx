@@ -28,7 +28,8 @@ export default function ItineraryForm({
   const [nameError, setNameError] = useState(false);
   const [timeError, setTimeError] = useState(false);
   const [remarksError, setRemarksError] = useState(false);
-
+  const [activeField, setActiveField] = useState(null);
+  
   // --- 2. 模式判断 ---
   const isEditMode = initialData != null;
 
@@ -109,6 +110,7 @@ export default function ItineraryForm({
   // --- 5. 归来时间选择器 (API调用) ---
   const handleTimeSelect = () => {
     // 调用 Taro (支付宝) 的原生日期时间选择器 API
+
     Taro.datePicker({
       format: 'yyyy-MM-dd HH:mm', // 确保格式化到分钟
       startDate: new Date().toISOString(), // 只能从现在开始选
@@ -200,11 +202,13 @@ export default function ItineraryForm({
           
           {/* 标签 + 右上角图标 (Info or Delete) */}
           <Input 
-            className='form-input '
+            className={`form-input ${activeField === 'name' ? 'focused' : ''}`}
             placeholder='珠穆朗玛峰登顶' //
             value={name}
             onInput={(e) => setName(e.detail.value)}
             maxlength={20} //
+            onFocus={() => setActiveField('name')}
+            onBlur={() => setActiveField(null)}
           />
           {nameError && <Text className='error-text'>请输入1-20个字符</Text>}
         </View> 
@@ -215,8 +219,11 @@ export default function ItineraryForm({
           <Text className='form-label'>归来时间</Text>
           {/* 使用 View 模拟输入框，点击时唤起 API */}
           <View
-            className={`picker-item-single ${returnTime ? '' : 'placeholder'}`}
+            className={`picker-item-single ${returnTime ? '' : 'placeholder'} ${activeField === 'time' ? 'focused' : ''}`}
+            onFocus={() => setActiveField('time')}
+            onBlur={() => setActiveField(null)}
             onClick={handleTimeSelect}
+
           >
             {returnTime || '2025/11/20 17:00'}
           </View>
@@ -230,12 +237,14 @@ export default function ItineraryForm({
         <View className={`form-group ${remarksError ? 'error' : ''}`}>
           <Text className='form-label'>其他备注 (可选)</Text>
           <Textarea
-            className='form-textarea'
+            className={`form-textarea ${activeField === 'remarks' ? 'focused' : ''}`}
             placeholder='地点：珠穆朗玛峰&#10;社会救援力量：珠峰急救队电话 1145141919810' //
             value={remarks}
             onInput={(e) => setRemarks(e.detail.value)}
             maxlength={100} //
             autoHeight
+            onFocus={() => setActiveField('remarks')}
+            onBlur={() => setActiveField(null)}
           />
           {remarksError && (
             <Text className='error-text'>备注请勿超过100个字符</Text>
@@ -243,14 +252,15 @@ export default function ItineraryForm({
         </View>
 
         {/* --- 6. 提交按钮 --- */}
-    
+
         <Button className='save-button' type='primary' onClick={handleSave}>
           {isEditMode ? '修改出行报备' : '创建新的出行报备'} 
          
         </Button>
+        </View>
 
 
-      </View>
+      
   
     </View>
   );

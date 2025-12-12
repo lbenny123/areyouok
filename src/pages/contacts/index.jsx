@@ -8,6 +8,7 @@ import {
 } from "../../services/api";
 import { safeGetData } from "../../utils/adapter";
 import "./index.scss";
+import Logo from '../../assets/logo2.png';
 
 const TITLES_MAP = ["第一", "第二", "第三"];
 const STORAGE_KEY = "tempContacts";

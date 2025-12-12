@@ -5,6 +5,8 @@
   width: 100%; 
   display: flex;            
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   padding: 30px 24px; 
   box-sizing: border-box;
   
@@ -36,7 +38,7 @@
 .card-header {
   width: 100%; 
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   margin-top: 10px;
   margin-bottom: 20px; /* 拉开标题和表单的距离 */
@@ -45,17 +47,21 @@
 // 删除按钮区域
 .delete-btn,
 .delete-placeholder {
+  margin-top: -5px;
+  margin-right: 7px;
   width: 50px; /* 加大触控区 */
   height: 50px;
   display: flex;
   align-items: center;
-  justify-content: flex-end; /* 图标靠右 */
+  align-self: flex-start;
+  justify-content: center; /* 图标靠右 */
   flex-shrink: 0; 
 }
 
 .icon-delete {
   font-size: 40px;
-  color:#4a4e51; /* 红色删除图标 */
+  color:#34495e; 
+; /* 红色删除图标 */
 &:active {
     color:#ff4d4f;
 }
@@ -76,9 +82,9 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  width: 100%; /* 既然父容器已经是 box-sizing，这里 100% 最好 */
+  width: 600px; /* 既然父容器已经是 box-sizing，这里 100% 最好 */
   // 你的 90vw 可能会导致溢出，建议用 100%
-  
+  justify-content: center;
   margin-bottom: 10px;
   box-sizing: border-box;
 }
@@ -108,7 +114,8 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: 96px;
+  
+  height: 95px;
   box-sizing: border-box;
   
   /* 🔴 核心修改：使用“填充式”背景 */
@@ -125,7 +132,7 @@
 
 .border-green {
   border-color: #0083B0 !important;
-  background-color: #FFFFFF;
+ 
 }
 // 错误信息
 .error-msg {

@@ -2,7 +2,7 @@
 
 .index-container {
   min-height: 100vh;
-  padding-top: 100px;
+  padding-top: 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -17,9 +17,10 @@
   display: flex;
   flex-direction: column; /* 整体还是从上到下 */
   align-items: flex-start;
-  width: 90vw;
-  max-width: 550px;
+  width: 93vw;
+  max-width: 600px;
   margin-bottom: 30px;
+  margin-left: 100px;
 }
 
 // 第一行：Logo 和 标题的容器
@@ -55,7 +56,7 @@
 // 副标题 (核心优化)
 .header-subtitle {
   font-size: 28px;
-  color: #999;
+  color: #808080;
   
   /* 🔴 关键：缩进对齐！ */
   /* 左边距 = Logo宽度(60px) + Gap(16px) = 76px */
@@ -77,9 +78,8 @@
 .form-item {
   display: flex;
   flex-direction: column;
-  width: 90vw;
-  max-width: 550px;
-  
+  width: 83vw;
+  max-width: 580px;
   /* 🔴 核心修改：去掉白色背景和投影 */
   background: transparent; 
   box-shadow: none;
@@ -110,7 +110,7 @@
   
   /* 2. 盒子样式：加深边框，加白底 */
   /* 使用较深的灰色 #CFD3DC，保证在任何屏幕上都清晰可见 */
-  border: 2px solid #CFD3DC; 
+  border: 2px solid #a5a4a4d2;
   background-color: #ffffff; /* 必须有白底，否则透明的看起来很脏 */
   border-radius: 16px; /* 现代圆角 */
   
@@ -198,12 +198,12 @@
   align-items: center;
   width: 100%;
   gap: 110px;
-  margin-top: 70px;
+  margin-top: 50px;
 }
 
 .submit-button {
-  width: 90vw;
-  max-width: 550px;
+  width: 83vw;
+  max-width: 580px;
   height: 95px;
   line-height: 95px;
   font-size: 34px;

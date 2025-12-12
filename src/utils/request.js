@@ -24,6 +24,14 @@ let mockJourneys = [
     expected_return_time: "2025-11-08T16:00:00+08:00", 
     note: "备注1",
     created_at: "2023-01-01" 
+  },
+   { 
+    id: "2", 
+    title: "Mock黄山徒步", 
+    status: "ongoing", 
+    expected_return_time: "2025-12-30T16:00:00+08:00", 
+    note: "备注2",
+    created_at: "2023-01-01" 
   }
 ];
 
