@@ -1,56 +1,89 @@
-/* 假设你已在 app.scss 中设置了 page 的灰色背景 */
+// 定义品牌色
+@use "../../styles/variables" as v;
+$color-brand-primary: #0083B0; 
+$gradient-brand: linear-gradient(135deg, #20B2AA 0%, #0083B0 100%);
 
 .agreement-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100vh; // 占满整个屏幕
+  height: 100vh;
   width: 100%;
+  background-color: v.$color-bg-page; // 暖白底色
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
 }
 
+/* 1. 顶部标题区域 */
 .page-header {
-  padding: 30px 10px; // 增加上下边距
-  text-align: center; // 确保标题水平居中
+  width: 100%;
+  padding: 40px 0 30px; // 上下留白
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-
-/* 2. 标题文字 */
 
 .page-title {
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 600;
-
+  color: #1c2733; 
+// 深灰标题
+  letter-spacing: 2px;
 }
+
+/* 2. 协议内容区域 (改为白色卡片风格) */
 .agreement-content {
-  flex: 1; 
-  background: #dbe4f4;
-  padding: 40px;
+  flex: 1; // 占满中间剩余空间
+  width: 90%; // 左右留白
+  background: #FFFFFF; // 纯白背景，像纸张一样
+  padding: 40px 32px;
   box-sizing: border-box;
-  width: 93%;
-  overflow-y: auto; 
-  color: #535252;
-  border: 1px solid #000000; 
-  margin: 0 12px 12px 12px; // 顶部边距设为 0
-  font-size: 30px;
-  Text {
-    line-height: 1.5;
-    
+  
+  border-radius: 24px; // 柔和圆角
+  // 移除原来的黑色实线边框，改用投影
+  // border: 1px solid #000000; 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); // 极淡的投影，增加层次感
+  
+  margin-bottom: 30px; // 与底部按钮的间距
+  overflow-y: hidden; // 隐藏多余的滚动条样式(ScrollView自带滚动)
+
+  // 内部文本样式
+  text {
+    font-size: 28px;
+    color: #4A5568; // 次深灰，阅读不累眼
+    line-height: 1.8; // 增加行高，提升大段文字阅读体验
+    text-align: justify; // 两端对齐
+    white-space: pre-wrap; // 保留换行符
   }
 }
 
+/* 3. 底部按钮 */
 .back-button {
-
-  width: 100%;
-  background-color: #4a90e2;
-  color: #fff;
-  border: none;
-  border-radius: 16px;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
-  width: 80%;
-  margin-bottom: 40px;
-  height:100px;
+  width: 85%;
+  height: 100px;
   line-height: 100px;
-  margin-top: 20px;
-  cursor: pointer;
+  
+  // 使用品牌渐变色
+  background: $gradient-brand;
+  color: #FFFFFF;
+  
+  font-size: 32px;
+  font-weight: 600;
+  border-radius: 48px; // 全圆角
+  border: none;
+  
+  // 底部留白
+  margin-bottom: 60px;
+  // 按钮投影
+  box-shadow: 0 10px 20px rgba(32, 178, 170, 0.25);
+
+  &::after { border: none; }
 }
 
-
+// 按钮点击态
+.button-hover {
+  opacity: 0.9;
+  transform: scale(0.98);
+}

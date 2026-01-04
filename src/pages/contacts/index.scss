@@ -8,7 +8,8 @@
   min-height: 100vh;
   
   /* ✅ 保留你调好的顶部距离 */
-  padding: 55px 24px; 
+   padding: 55px 24px; 
+
   
   display: flex;
   flex-direction: column;
@@ -40,7 +41,8 @@
   .desc-title {
     font-size: 40px;     /* 大标题字号 */
     font-weight: 600;    /* 加粗 */
-    color: #1a1a1a;      /* 深黑，强调层级 */
+    color: #1f2b37; 
+;      /* 深黑，强调层级 */
     margin-bottom: 12px; /* 标题和副标题的间距 */
     letter-spacing: 2px;
   }

@@ -1,18 +1,22 @@
-/* 架构层：【宿主层 (CSS)】 */
+// 引入你的变量 (如果没有全局引入，这里定义一下)
+$color-brand-primary: #0083B0; 
+$gradient-brand: linear-gradient(135deg, #20B2AA 0%, #0083B0 100%);
+$color-danger: #F56565; // 柔和的红色
+$color-text-main: #2D3748;
+$color-text-sub: #4A5568;
 
-/* 1. 遮罩层 */
+/* 1. 遮罩层 (保持不变，增加一点模糊感) */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.4);
-  z-index: 2000;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6); //稍微深一点，突出弹窗
+  backdrop-filter: blur(4px); // 【新特性】背景模糊，显得更高级
+  z-index: 10000;
   display: flex;
   justify-content: center;
   align-items: center;
-  animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.25s ease-out;
 }
 
 @keyframes fadeIn {
@@ -20,107 +24,109 @@
   to { opacity: 1; }
 }
 
-/* 2. 内容框 */
+/* 2. 内容框 (卡片化) */
 .modal-content {
-  width: 90%;
-  max-width: 500px;
+  width: 85%; // 稍微窄一点，更精致
+  max-width: 600px;
   background: #FFFFFF;
   overflow: hidden;
-  padding: 10px;
-  animation: zoomIn 0.3s ease;
+  
+  // 【关键修改】大圆角
+  border-radius: 32px; 
+  // 【关键修改】细腻的层级投影
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15); 
+  
+  animation: zoomIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); // 更有弹性的动画
 }
 
 @keyframes zoomIn {
-  from { transform: scale(0.8); opacity: 0; }
+  from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
 /* 3. 标题 */
 .modal-title {
   display: block;
-  font-size: 35px;
-  font-weight: bold;
+  font-size: 36px;
+  font-weight: 600;
+  color: $color-text-main;
   text-align: center;
-  padding: 16px;
-  padding-bottom: 0;
+  padding: 40px 40px 0 40px; // 上边距大一点
 }
 
-/* 4. 内容 */
+/* 4. 内容主体 */
 .modal-body {
-  padding: 40px 40px 10px 40px;
+  padding: 40px 40px 48px 40px; // 增加内边距
   font-size: 30px;
-  color: #333;
-  line-height: 1.6;
+  color: $color-text-sub;
+  line-height: 1.7; // 增加行高，阅读更舒适
 }
+
 .modal-text-line {
-  display: block; // 确保 \n 换行符生效
-  text-align: center; //
+  display: block;
+  text-align: center;
+  margin-bottom: 8px; // 每行文字之间加一点间距
+  
+  &:last-child { margin-bottom: 0; }
 }
 
 /* 5. 底部按钮区 */
 .modal-footer {
   display: flex;
-  
-  // (新增) 在按钮周围增加一些留白
-  padding: 20px;
-  
-  // (新增) 让按钮之间有空隙
-  gap: 20px; 
-  
+  padding: 0 40px 40px 40px; // 左右下留白
+  gap: 24px; // 按钮之间的间距
 }
 
-/* 6. 按钮统一样式 (已修改) */
+/* 6. 按钮基础样式 */
 .modal-button {
-  flex: 1; // 两个按钮平分空间
-  padding: 15px; // 按钮的内边距
-  font-size: 30px;
-  font-weight: 500;
-  text-align: center;
-  height: 50px;
-  line-height: 50px;
+  flex: 1; 
+  height: 88px; // 增高，更容易点击
+  display: flex;
+  justify-content: center;
+  align-items: center;
   
-  // (新增) 关键：圆角
-  border-radius: 16px; 
+  font-size: 32px;
+  font-weight: 600;
   
-  // (删除) 删掉按钮之间的分割线
-  // &:not(:first-child) {
-  //   border-left: 1px solid #F0F0F0;
-  // }
+  // 【关键修改】胶囊形状
+  border-radius: 44px; 
   
-  // (新增) 默认的点击反馈
-  transition: opacity 0.2s;
+  transition: all 0.2s ease;
+  
+  // 点击时的通用缩放效果
   &:active {
-    opacity: 0.7;
+    transform: scale(0.96);
   }
 }
 
-/* 7. (修改) "取消" 按钮样式 */
+/* 7. "取消" 按钮 - 极简灰 */
 .button-cancel {
-  // 对应设计图的“取消”
-  color: #007AFF; 
-  background-color: #E8F3FF; // 非常淡的蓝色背景
-}
-
-/* 8. (修改) "危险" (确认删除) 按钮样式 */
-.button-danger {
-  // 对应设计图的“确认”
-  color: #FFFFFF; // 白色文字
-  background-color: #ED6B66; // 柔和的红色背景
-}
-
-/* 9. (修改) "主要" (联系我们) 按钮样式 */
-.button-primary {
-  // 对应“联系我们”的“确认”
-  color: #FFFFFF;
-  background-color: #007AFF; // 标准蓝色背景
-}
-
-/* 10. (修改) 长按蓄力动画 */
-.longpressing {
-  transition: background-color 0.3s, transform 0.3s;
-  transform: scale(0.98); // 增加一个缩小动画
+  background-color: #F1F5F9; // 浅灰背景
+  color: #64748B; // 蓝灰文字
   
-  &.button-danger {
-    background-color: darken(#ED6B66, 10%); // 红色变深
+  // 稍微加一点深色按压态
+  &:active {
+    background-color: #E2E8F0;
   }
+}
+
+/* 8. "危险" (删除) 按钮 - 柔和红 */
+.button-danger {
+  background-color: $color-danger;
+  color: #FFFFFF;
+  box-shadow: 0 8px 16px rgba(245, 101, 101, 0.3); // 红色光晕
+}
+
+/* 9. "主要" (确认) 按钮 - 品牌渐变 */
+.button-primary {
+  background: $gradient-brand; // 使用你的青鸟渐变
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 131, 176, 0.3); // 青色光晕
+}
+
+/* 10. 长按蓄力状态 (针对删除等危险操作) */
+.longpressing {
+  // 蓄力时稍微变大或变暗，给用户反馈
+  transform: scale(0.95);
+  filter: brightness(0.9); 
 }

@@ -1,5 +1,179 @@
+
 import Taro from "@tarojs/taro";
 import { BASE_URL, USE_MOCK } from "../config/index";
+
+// =========================================================
+// 1. 全局变量：用于 Token 刷新锁和请求队列
+// =========================================================
+let isRefreshing = false;
+let requestsQueue = [];
+
+const handleLoginExpired = () => {
+  console.log('👋 [Auth] 登录过期，清理缓存并跳转登录页');
+  Taro.removeStorageSync('access_token');
+  Taro.removeStorageSync('refresh_token');
+  
+  const pages = Taro.getCurrentPages();
+  const currentPage = pages[pages.length - 1];
+  if (currentPage && currentPage.route.includes('pages/register/index')) return;
+
+  Taro.reLaunch({ url: '/pages/register-contact/index' });
+  Taro.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+};
+// =========================================================
+// 2. 错误码字典 (完整版)
+// =========================================================
+const ERROR_MESSAGE_MAP = {
+  // --- 认证模块 ---
+  'AUTH_CODE_INVALID': '验证码无效', // 或 "授权凭证无效"
+  'PHONE_ALREADY_REGISTERED': '手机号已注册',
+  'CAPTCHA_RATE_LIMITED': '验证过于频繁，请稍后再试',
+  'VERIFICATION_CODE_EXPIRED': '验证码已过期',
+  'VERIFICATION_CODE_INVALID': '验证码错误',
+  'VERIFICATION_SLIDER_REQUIRED': '需要滑块验证',
+  'VERIFICATION_SLIDER_FAILED': '滑块验证失败',
+  'UNAUTHORIZED': '未登录或登录已失效',
+  'INVALID_USER_ID': '用户 ID 格式不合法',
+  'INVALID_PHONE': '手机号格式不合法',
+  'CANNOT_GET_OPENID': '无法获取 open_id，请提供有效的 auth_code',
+  'INVALID_REQUEST': '请求参数不合法',
+
+  // --- 联系人模块 ---
+  'CONTACT_LIMIT_REACHED': '联系人数量已达上限',
+  'CONTACT_PRIORITY_CONFLICT': '联系人优先级冲突',
+  'CONTACT_MIN_REQUIRED': '请至少添加一位联系人',
+  'CONTACT_NOT_FOUND': '联系人不存在',
+  'INVALID_CONTACTS_COUNT': '联系人数需在 1 到 3 之间',
+  'DUPLICATE_PRIORITY': '联系人优先级重复',
+  'SELF_AS_CONTACT': '紧急联系人不能是本人',
+  'INVALID_PRIORITY': '优先级需在 1 到 3 之间',
+
+  // --- 平安打卡模块 ---
+  'CHECK_IN_DISABLED': '打卡功能已关闭',
+  'CHECK_IN_ALREADY_DONE': '已完成今日打卡',
+  'CHECK_IN_EXPIRED': '打卡时间已过期',
+
+  // --- 行程报备模块 ---
+  'JOURNEY_OVERLAP': '行程与已有行程冲突',
+  'JOURNEY_NOT_MODIFIABLE': '行程不可修改',
+  'INVALID_RETURN_TIME': '预计返回时间必须晚于当前时间',
+  'JOURNEY_RETURN_TIME_TOO_CLOSE': '预计返回时间需至少晚于当前时间 10 分钟',
+  'JOURNEY_NOT_FOUND': '行程不存在',
+  'INVALID_STATUS': '行程状态不合法',
+  'JOURNEY_ALREADY_ENDED': '行程已结束，无法重复结束',
+
+  // --- 通知/额度/内测/引导 ---
+  'NOTIFY_ACK_INVALID': '通知确认信息无效',
+  'QUOTA_INSUFFICIENT': '额度不足',
+  'QUOTA_CHANNEL_INVALID': '额度渠道无效',
+  'WAITLIST_FULL': '内测名额已满',
+  'WAITLIST_NOT_INVITED': '尚未获得内测邀请',
+  'ONBOARDING_STEP_INVALID': '引导流程步骤无效',
+  'TOO_MANY_REQUESTS': '请求过于频繁，请稍后再试',
+  'TIME_IS_TOO_CLOSE': '距离提醒时间过近，无法修改提醒时间',
+
+  // --- 系统/底层错误 (通常给开发者看，映射中文更友好) ---
+  'TOKEN_GENERATOR_NOT_INITIALIZED': '系统错误(Token未初始化)',
+  'INVALID_TOKEN': 'Token 无效',
+  'INVALID_TOKEN_CLAIMS': 'Token 声明不合法',
+  'INVALID_TOKEN_TYPE': 'Token 类型不合法',
+  'USER_ID_NOT_FOUND': 'Token 中缺少用户 ID',
+  'UNEXPECTED_SIGNING_METHOD': '签名方式不被支持',
+  'USER_NOT_FOUND': '用户不存在',
+  'DATABASE_CONNECTION_NIL': '数据库连接异常',
+  'FAILED_TO_UNMARSHAL_JSONB': '数据解析失败',
+  'CAPTCHA_TOKEN_REQUIRED': '缺少验证码令牌',
+  'CAPTCHA_RESPONSE_NIL': '验证码服务返回为空',
+  'CAPTCHA_VERIFICATION_FAILED': '验证码校验失败',
+  'UNSUPPORTED_CAPTCHA_PROVIDER': '验证码服务不支持',
+  'SIGN_NAME_REQUIRED': '短信签名必填',
+  'TEMPLATE_CODE_REQUIRED': '短信模板代码必填',
+  'PHONES_LIST_EMPTY': '手机号列表为空',
+  'TEMPLATE_PARAMS_MISMATCH': '模板参数数量不一致',
+  'PHONES_CODES_MISMATCH': '手机号与验证码数量不一致',
+  'TENCENT_SMS_NOT_IMPLEMENTED': '腾讯短信暂未实现',
+  'UNSUPPORTED_SMS_PROVIDER': '短信服务不支持',
+  'INTERNAL_ERROR': '系统繁忙，请稍后再试',
+
+  // --- HTTP 状态码兜底 (当后端没返回具体 code 时使用) ---
+  400: '请求参数有误',
+  401: '登录已过期，请重新登录',
+  403: '拒绝访问',
+  404: '请求的服务不存在',
+  429: '操作过于频繁，请稍后再试',
+  500: '服务器开小差了，请稍后再试',
+  502: '网关错误',
+  503: '服务暂时不可用'
+};
+const handle401Error = async (url, method, data) => {
+  console.log(`🔄 [Refresh] 触发 401 处理流程，当前请求: ${url}`);
+  
+  const refreshToken = Taro.getStorageSync('refresh_token');
+  console.log('🔑 [Refresh] 读取到的 refresh_token:', refreshToken);
+  if (!refreshToken) {
+    console.warn('⚠️ [Refresh] 本地无 refresh_token，直接踢下线');
+    handleLoginExpired();
+    throw new Error('登录失效');
+  }
+
+  // 1. 如果正在刷新，将请求挂起放入队列
+  if (isRefreshing) {
+    console.log('⏳ [Refresh] 正在刷新中，当前请求加入队列');
+    return new Promise((resolve) => {
+      requestsQueue.push(() => {
+        resolve(request(url, method, data));
+      });
+    });
+  }
+
+  // 2. 开始刷新
+  isRefreshing = true;
+  try {
+    console.log('🚀 [Refresh] 发起刷新 Token 请求...');
+    // 注意：这里必须用 Taro.request 原生调用，防止死循环
+    const refreshRes = await Taro.request({
+      url: BASE_URL + '/v1/auth/token/refresh',
+      method: 'POST',
+      data: { refresh_token: refreshToken },
+      header: { "Content-Type": "application/json" }
+    });
+
+    console.log('📩 [Refresh] 刷新接口响应:', refreshRes.statusCode);
+
+    if (refreshRes.statusCode >= 200 && refreshRes.statusCode < 300) {
+      console.log('✅ [Refresh] Token 刷新成功！');
+      const newData = refreshRes.data.data || refreshRes.data;
+      
+      // 更新 Token
+      if (newData.access_token) {
+        Taro.setStorageSync('access_token', newData.access_token);
+      }
+      if (newData.refresh_token) {
+        Taro.setStorageSync('refresh_token', newData.refresh_token);
+      }
+
+      // 执行队列中的请求
+      console.log(`==== 执行队列中挂起的 ${requestsQueue.length} 个请求 ====`);
+      requestsQueue.forEach(cb => cb());
+      requestsQueue = [];
+
+      // 重试当前这次失败的请求
+      console.log(`🔄 [Refresh] 重试原始请求: ${url}`);
+      return request(url, method, data);
+
+    } else {
+      console.error('❌ [Refresh] 刷新失败 (后端拒绝)，状态码:', refreshRes.statusCode);
+      handleLoginExpired();
+      throw new Error('会话已过期');
+    }
+  } catch (e) {
+    console.error('💥 [Refresh] 刷新过程发生异常:', e);
+    handleLoginExpired();
+    throw e;
+  } finally {
+    isRefreshing = false;
+  }
+};
 
 // 1. 模拟后端计数器
 let mockSmsCount = 3;
@@ -39,7 +213,7 @@ let mockJourneys = [
 let mockCheckIns = {
   today: {
     date: new Date().toISOString().split('T')[0],
-    status: "done", 
+    status: "pending", // 可选值: pending, done, timeout
     deadline: "20:00:00",
     grace_until: "21:00:00"
   }
@@ -56,8 +230,7 @@ let MOCK_DB = {
   },
   status: "contact",
   quotas: {
-    sms_balance: 10,
-    voice_balance: 5, 
+    sms_balance: 20,
   },
   settings: {
     daily_check_in_enabled: true, 
@@ -68,7 +241,7 @@ let MOCK_DB = {
   }
 };
 let mockstatus = {
-status: "onboarding",
+status: "contact",
 phone_verified: true,
 has_contacts: false,
 
@@ -238,6 +411,46 @@ export const request = async (url, method = "GET", data = {}) => {
             resolve({ statusCode: 200, data: { data: { ...mockCheckIns.today, streak_days: 16 } } }); return;
           }
         }
+        // ---------------------------------------------------------
+        // 模块 F: 登录/准入检查 (Waitlist) - 无 Token 版
+        // ---------------------------------------------------------
+        if (url.includes('/v1/users/waitlist')) {
+          if (method === 'POST') {
+             console.log('🔐 [Mock] 收到登录请求, auth_code:', data.auth_code);
+
+             // 1. 模拟校验: 必须传 auth_code
+             if (!data.auth_code) {
+                reject({ statusCode: 400, data: { error: "Missing auth_code" } });
+                return;
+             }
+
+             // 2. 模拟后端逻辑：
+             // 真实情况：后端拿 auth_code -> 调支付宝接口 -> 拿到 OpenID -> 查数据库 -> 返回 status
+             // Mock情况：直接读取 mockstatus 变量 -> 模拟一个 OpenID -> 返回
+             
+             const currentStatus = mockstatus.status; 
+             
+             // 模拟一个支付宝 OpenID (通常是 2088 开头的 16 位或更多位数字)
+             const mockOpenId = "2088" + Date.now().toString().slice(-12);
+
+             console.log(`✅ [Mock] 登录成功`);
+             console.log(`   └─ 模拟获取 OpenID: ${mockOpenId}`);
+             console.log(`   └─ 当前用户状态: ${currentStatus}`);
+
+             resolve({ 
+               statusCode: 200, 
+               data: { 
+                 // 严格按照您的要求，只返回 status 和 openid
+                 status: currentStatus, 
+                 openid: mockOpenId,
+
+                 // 可选：保留这个字段方便前端做 UI 判断（例如显示“欢迎新用户”）
+                 is_new_user: currentStatus === "onboarding"
+               } 
+             }); 
+             return;
+          }
+        }
 
         // 兜底
         console.warn(`⚠️ [Mock] 未匹配 URL: ${url}`);
@@ -250,58 +463,96 @@ export const request = async (url, method = "GET", data = {}) => {
 
 
   // ====== 🚀 真实请求 ======
-  const token = Taro.getStorageSync("accessToken");
-  
+// 1. 获取本地 Token
+  let token = Taro.getStorageSync("access_token"); // 注意：通常建议 key 叫 access_token
+  // 兼容你之前的命名，如果是 accessToken 也行
+  if (!token) token = Taro.getStorageSync("accessToken"); 
+
+  const header = {
+    "Content-Type": "application/json; charset=utf-8",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+
   try {
-    console.log(BASE_URL + url, method, data);
-    
+    console.log(`📤 [Request] ${method} ${url}`, data);
     const res = await Taro.request({
       url: BASE_URL + url,
       method,
       data,
       timeout: 100000,
-      header: {
-        "Content-Type": "application/json; charset=utf-8",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
-  
-    // ✅ 1. 优先处理 204 (No Content)
-    // 这是你同事强调的重点：删除/更新成功，后端返回204，没有data
-    if (res.statusCode === 204) {
-      console.log('204 No Content received');
-      return true; // 直接返回 true，代表“操作成功”
-    }
-
-    // ✅ 2. 处理正常的成功请求 (200-299)
-    // 通常 GET/POST 创建成功会走这里
-    if (res.statusCode >= 200 && res.statusCode < 300) {
-      // 建议直接解包返回 data，这样你在业务代码里就不用每次都写 res.data 了
-      return res.data; 
-    }
-
-    // ❌ 3. 处理 401 (未登录/Token过期)
+      header,
+    }); 
+    console.log(`📩 [Response] ${method} ${url} ->`, res.data)  ;
+  // 1. 检查是否是 401 (有些环境下 401 不会抛错，会走到这里)
     if (res.statusCode === 401) {
-      Taro.removeStorageSync('accessToken');
-      // 建议加个提示，不然用户会突然跳走一脸懵
-      Taro.showToast({ title: '登录已过期', icon: 'none' });
-      setTimeout(() => {
-         Taro.reLaunch({ url: '/pages/login/index' });
-      }, 1000);
-      throw res.data; // 抛出错误打断后续逻辑
+      console.warn(`🔒 [Interceptor] 在 then 块中拦截到 401: ${url}`);
+      return handle401Error(url, method, data);
     }
 
-    // ❌ 4. 处理其他 HTTP 错误 (400, 403, 404, 500 等)
-    // 你的原代码可能漏掉了这就部分，导致报错了也往下走
-    const errorMsg = (res.data && res.data.message) || '请求服务异常';
-    const error = new Error(errorMsg);
-    error.data = res.data;
-    error.statusCode = res.statusCode;
-    throw error; // 抛出错误，让外面的 catch 捕获
+    // 2. 检查业务逻辑错误 (非 2xx)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      // 手动抛错，统一在 catch 里处理
+      const customErr = new Error('HTTP Status Error');
+      customErr.statusCode = res.statusCode; 
+      customErr.data = res.data;
+      throw customErr; 
+    }
+
+    // 3. 成功
+    // console.log(`✅ [Response] Success: ${url}`, res.statusCode);
+    if (res.statusCode === 204) return true;
+    return res.data;
 
   } catch (err) {
-    console.error('Request Error:', err);
-    // 继续向上抛出，确保 handleJourney 里的 catch 能抓到
-    throw err;
+    // --------------------------------------------------------
+    // 分支 B: 支付宝/Taro 抛出异常 (包括 401 失败的情况)
+    // --------------------------------------------------------
+    console.error(`💥 [Catch] 请求捕获异常: ${url}`);
+    console.error('   👉 错误对象详情:', err); // 重点看这个日志
+    
+    // 1. 🔥 关键修复：从 catch 的错误对象中提取 statusCode
+    // 你的截图显示 err 对象里直接有 statusCode: 401
+    const errCode = err.statusCode || err.status || null;
+    console.log(`   👉 提取到的状态码: ${errCode}`);
+
+    if (errCode === 401) {
+      console.warn(`🔒 [Interceptor] 在 catch 块中拦截到 401，准备刷新 Token...`);
+      return handle401Error(url, method, data);
+    }
+
+    // =========================================
+    // 通用错误处理 (提取错误信息显示 Toast)
+    // =========================================
+    const backendData = err.data || {};
+    console.log('   👉 后端返回的错误数据:', backendData);
+    // 根据文档，错误信息在 data.error 对象里
+    const errorObj = backendData.error || {}; 
+    console.log('   👉 提取到的 error 对象:', errorObj);
+    // 优先级: error.code -> HTTP statusCode -> 'UNKNOWN'
+    const finalCode = errorObj.code || 'UNKNOWN';
+    console.log(`   👉 最终错误码: ${finalCode}`);
+    
+    // 优先级: error.message -> error.msg -> '系统繁忙'
+    const originalMsg = errorObj.message || '系统繁忙';
+
+    
+    const chineseMsg = ERROR_MESSAGE_MAP[finalCode] || originalMsg;
+    console.log(`   👉 最终错误信息: ${chineseMsg}`);
+    const SILENT_ERRORS = ['VERIFICATION_SLIDER_REQUIRED'];
+
+    if (!SILENT_ERRORS.includes(finalCode)) {
+      Taro.showToast({
+        title: chineseMsg,
+        icon: 'none',
+      });
+    }
+
+    // 抛出错误，中断业务流程
+    const errorToThrow = new Error(chineseMsg);
+    errorToThrow.code = finalCode;
+    errorToThrow.data = backendData;
+    errorToThrow.statusCode = errCode;
+    throw errorToThrow;
   }
 };

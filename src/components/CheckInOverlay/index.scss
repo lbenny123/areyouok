@@ -13,8 +13,8 @@
   background-color: rgba(255, 255, 255, 0.5); 
   
   backdrop-filter: blur(8px); 
-  
-  z-index: 9999; /* 确保比所有其他元素都高 */
+
+  z-index: 20000; /* 确保比所有其他元素都高 */
   
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@
   
   /* 淡出过渡 */
   opacity: 1;
-  transition: opacity 0.5s ease-out; 
+  transition: opacity 0.3s ease-out; 
 }
 
 /* 2. 浮层淡出状态 */
@@ -60,7 +60,7 @@
     告诉浏览器，如果 opacity 或 transform 变化了，
     请在 0.8 秒内平滑地过渡过去。
   */
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  transition: opacity 0.3 ease-out, transform 0.5s ease-out;
 }
 
 /* 6. "打卡成功" 文字的【激活样式】 */

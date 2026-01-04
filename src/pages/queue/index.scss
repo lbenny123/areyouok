@@ -1,64 +1,172 @@
-/* 假设你已在 app.scss 中设置了 page 的灰色背景 */
+$gradient-brand: linear-gradient(135deg, #20B2AA 0%, #0083B0 100%);
+$color-brand-primary: #0083B0; 
 
 .queue-container {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  height: 100vh; // 占满整个屏幕
+  // 关键：占满全屏，使用 flex 纵向布局
+  height: 100vh;
   width: 100%;
-  padding: 32px;
-  box-sizing: border-box;
- gap: 8vh; 
-}
-
-
-/* 1. 上半部分：Logo 和 Slogan (垂直居中) */
-.content-wrapper {
+  background-color: #FAFAFA;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; // 垂直居中
-  align-items: center; // 水平居中
-  gap: 30px;
-  width: 80vw;
+  padding: 0 3.5vw;
+  box-sizing: border-box;
+  justify-content: space-around;
+  
+  // 关键：适配 iPhone X 等全面屏底部小黑条
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-.logo-text {
-  margin-top: 13vh;
-  font-size: 80px;
-  color: #333; // (你需要根据你的暗色/亮色模式调整)
+/* ================== 
+   1. 顶部区域 (固定在顶部，留出呼吸感)
+   ================== */
+.top-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 13vh; // 距离顶部的距离，用 vh 适配不同屏幕
+  // 不再使用 margin-bottom 挤压卡片，而是让中间区域自己去撑开
+  
+  .logo-text {
+    font-size: 72px; // 稍微调小一点点，避免太压抑
+    font-weight: bold;
+    color: #2D3748;
+    letter-spacing: 4px;
+  }
+
+  .slogan-text {
+    font-size: 26px;
+    color: #A0AEC0;
+    margin-top: 10px;
+    letter-spacing: 2px;
+    font-weight: 300;
+  }
 }
 
-.slogan-text {
-  font-size: 30px;
-  color: #494949;
-  margin-top: 8px;
+/* ================== 
+   2. 中间区域 (自动占据剩余空间，并垂直居中)
+   ================== */
+.middle-section {
+  flex: 1; // 占据 Logo 和 按钮 之间的所有剩余空间
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; // 让卡片在中间区域垂直居中
+  padding: 60px 0; // 上下留一点缓冲
 }
-.content-section
-{
+
+.status-card {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 28px;
+  padding: 48px 40px;
+  box-sizing: border-box;
+  // 阴影稍微加深一点，增强悬浮感
+  box-shadow: 0 20px 60px rgba(0, 80, 130, 0.08); 
+  
+  // --- 排名区域 ---
+  .rank-section {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    width: 80vw;
-    gap: 50px;
-    font-size: 30px;
-    color: #393939;
-    margin-left: 13px;
-    margin-right: 5px;
+    margin-bottom: 36px;
+
+    .rank-label {
+      font-size: 24px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+
+    .rank-number {
+      font-size: 64px; // 数字加大
+      font-weight: 800;
+      color: $color-brand-primary; 
+      font-family: -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: -1px;
+    }
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(0, 131, 176, 0.1); 
+    width: 100%;
+    margin-bottom: 36px;
+  }
+
+  // --- 列表内容 ---
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px; 
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      
+      .blue-bar {
+        width: 6px;
+        height: 26px;
+        background: $gradient-brand; 
+        border-radius: 4px;
+      }
+
+      .info-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: #2D3748;
+      }
+    }
+
+    .info-desc {
+      font-size: 26px; 
+      color: #64748B;
+      line-height: 1.6; 
+      padding-left: 18px; 
+      text-align: justify;
+    }
+    
+    .highlight-link {
+      color: $color-brand-primary;
+      font-weight: 500;
+    }
+  }
+}
+
+/* ================== 
+   3. 底部区域 (沉底)
+   ================== */
+.bottom-section {
+  width: 100%;
+  margin-bottom: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // 底部留出间距，避免贴底太紧
+  // 注意：父容器已经加了 safe-area-inset-bottom，这里只需加视觉边距
 
 }
-/* 2. 底部：协议和按钮 */
-.footer-section {
-  // (它会被 .content-wrapper 推到最下面)
-  width:75vw;
-
-}
-
 
 .exit-button {
-  margin-top: 5vh;
-  width: 100%;
-  border-radius: 24px;
-  // (你的按钮样式)
+  width: 83vw;
+  height: 100px; // 按钮稍微加大，更像一个“底座”
+  line-height: 95px;
+  background: $gradient-brand;
+  color: #FFFFFF; 
+  font-size: 34px;
+  font-weight: 600;
+  border-radius: 50px;
+  border: none;
+
+  &::after { border: none; } 
+}
+
+.exit-button-hover {
+  opacity: 0.9;
+  transform: scale(0.98);
 }

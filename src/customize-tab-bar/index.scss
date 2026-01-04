@@ -1,112 +1,122 @@
 @use "../styles/variables" as v;
-/* 1. 根容器 (布局数值完全保持不变) */
+
+/* =======================================
+   1. 根容器
+   ======================================= */
 .tab-bar-container {
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 200px; 
+  /* 调整：高度增加，以容纳更大的悬浮按钮 */
+  height: calc(env(safe-area-inset-bottom) + 90px); 
   z-index: 1000;
-  pointer-events: none;
+  pointer-events: none; 
   transition: transform 0.3s ease-in-out;
+  
   &.hidden {
-    transform: translateY(100%); 
+    transform: translateY(500%); 
   }
 }
 
-/* 2. 导航栏主体 wrapper */
+/* =======================================
+   2. 导航栏主体 (白色条)
+   ======================================= */
 .tab-bar-wrapper {
-  // --- 布局数值保持不变 ---
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 135px; 
+  
+  /* --- 尺寸调整 --- */
+  /* 图标变为60px，高度调整为90px，这样上下各留约15px呼吸空间 */
+  height: 100px; 
+  padding-bottom: 15px;
+  padding-top: 10px;
+  
   pointer-events: auto;
   display: flex;
   align-items: center;
 
-  // --- 🎨 青鸟风格升级 ---
+  /* --- 🎨 风格 (保持不变) --- */
   background: #FFFFFF; 
-  
-  // 增加顶部圆角，更加柔和
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-
-  // 阴影：使用极淡的青灰色阴影，干净透亮
-  box-shadow: 0 -4px 10px rgba(15, 118, 110, 0.06); 
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -2px 10px rgba(15, 118, 110, 0.05); 
 }
 
-/* 3. “行程”和“我的”按钮 */
+/* =======================================
+   3. 普通 Tab 按钮 (两边图标)
+   ======================================= */
 .tab-item {
   flex: 1; 
   display: flex;
   justify-content: center;
   align-items: center;
+  height: 100%;
   
   .iconfont {
-    font-size: 75px; 
-    transition: all 0.3s ease;
+    /* --- 🎯 核心需求：60px --- */
+    font-size:67px; 
     
-    // --- 🎨 未选中状态 ---
-    // 这种灰中带一点点冷调，比纯灰更有质感
+    transition: all 0.3s ease;
     color: #94A3B8; 
+    margin-top: 5px;
   }
   
-  // --- 🎨 选中状态 ---
+  /* 选中状态 */
   &.active .iconfont {
-    // 使用青鸟的主色调 (Teal/Cyan)
     color: v.$color-brand-primary; 
-    
-    // 选中时图标稍微向上浮动一点点，更有交互感（可选）
-    transform: translateY(-2px);
-    // 加一点点发光感
-    text-shadow: 0 4px 8px rgba(14, 165, 233, 0.25);
+    transform: translateY(-1px);
+    text-shadow: 0 2px 6px rgba(14, 165, 233, 0.2);
   }
 }
 
-/* 4. “+”号按钮的“占位符” (布局数值完全保持不变) */
+/* =======================================
+   4. 中间占位符
+   ======================================= */
 .plus-button-wrapper {
-  width: 140px;
+  /* 调整：加宽占位，防止大图标拥挤 */
+  width: 160px; 
   height: 100%;
   position: relative;
+  flex-shrink: 0;
 }
 
-/* 5. (关键) “+”号按钮本身 */
+/* =======================================
+   5. 中间悬浮“+”号按钮
+   ======================================= */
 .plus-button {
-  // --- 布局数值完全保持不变 ---
-  width: 140px;
-  height: 140px;
-  // border-radius: 50%; // 圆形 (下面覆盖了)
+  /* --- 尺寸调整 --- */
+  /* 侧边图标是60px，中间按钮需要比它们更大，设为96px */
+  width: 130px; 
+  height: 130px;
+  
   border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
+  
   position: absolute;
   left: 50%; 
   transform: translateX(-50%); 
+  
+  /* 上浮高度：约为自身高度的一半不到，设为 -40px 左右 */
   top: -70px; 
   
-  // --- 🎨 青鸟风格核心 ---
-  
-  // 1. 渐变背景：青色 -> 天蓝色 (模仿青鸟羽毛)
-  // 之前的蓝色太深，这个更清透
+  /* --- 🎨 风格 (保持不变) --- */
   background: v.$gradient-brand;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
   
-  // 2. 弥散投影：使用青色系的投影，而不是黑色
-  // 这样按钮看起来是“发着青光”浮在上面的
-  box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
-  
-  // 点击效果
   &:active {
     transform: translateX(-50%) scale(0.95);
-    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
   }
   
   .iconfont {
-    font-size: 70px;
+    /* 中间加号也按比例放大 */
+    font-size: 65px; 
     color: #FFFFFF;
-    // 纯白图标 + 轻微投影
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
 }

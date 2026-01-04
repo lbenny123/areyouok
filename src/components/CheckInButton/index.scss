@@ -1,31 +1,19 @@
 /* checkin-button 样式升级版 - 青鸟风格 */
 .checkin-button {
   width: 100%;
-  height: 90px; // 稍微加高一点，更有手感
-  border-radius: 45px; // 完全胶囊形
+  height: 90px; 
+  border-radius: 45px;
   font-size: 32px;
   font-weight: 600;
   letter-spacing: 1px;
-  
   display: flex;
   justify-content: center;
   align-items: center;
-  
   overflow: hidden; 
   position: relative;
-  
-  // 阴影：平时是淡淡的，不像浮层那么重
   box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1);
-  
-  // ‼️ 关键原理：背景宽度设为 200%
-  // [左半边 100% (蓄力色)] + [右半边 100% (默认底色)]
   background-size: 200% 100%; 
-  
-  // 默认显示右半边 (100% 0)
   background-position: 100% 0; 
-  
-  // 蓄力动画过渡时间 (800ms)
-  // linear 确保蓄力是匀速的
   transition: background-position 800ms linear, transform 0.1s, box-shadow 0.3s;
 
   & > text {
@@ -34,73 +22,49 @@
     transition: color 0.3s; 
   }
 
-  /* --- 状态 1：未打卡 (Pending) - 青鸟风格 --- */
   &.pending {
-    // 默认文字颜色 (深蓝灰)
-   color: #3d74b8; 
-    
-    // 🎨 【调整点 1】：更清透的渐变z
-    background-image: linear-gradient(
-      to right,
-      // 左半边 (蓄力后的颜色): 马卡龙青 -> 柔和天蓝 (降低饱和度)
-      #5EEAD4 0%, #60A5FA 50%,  
-      
-      // 右半边 (默认底色): 极淡的云雾白，带一点点蓝
-      #b5e0e8  50%, #d3f1f4 100% 
-    );
+    color: #3d74b8; 
+    background-image: linear-gradient(to right, #5EEAD4 0%, #60A5FA 50%, #b5e0e8  50%, #d3f1f4 100%);
   }
 
-  /* --- 状态 2：已超时 (Overdue) - 柔和警示 --- */
   &.overdue {
-  color: #d75757; 
-    
-    // 🎨 【调整点 2】：不再是刺眼的纯红，而是暖珊瑚色
-    background-image: linear-gradient(
-      to right,
-      // 左半边 (蓄力后的颜色): 浅粉 -> 西柚红
-      #FDA4AF 0%, #FB7185 50%, 
-      
-      // 右半边 (默认底色): 极淡的粉白
-      #fbd8da 50%, #ffe8e9 100% 
-    );
+    color: #d75757; 
+    background-image: linear-gradient(to right, #FDA4AF 0%, #FB7185 50%, #fbd8da 50%, #ffe8e9 100%);
   }
   
-  /* --- 状态 3：蓄力中 / 处理中 (核心修复) --- */
-  // 当用户长按时，或者 API 正在请求时 (isProcessing)，应用这个样式
   &.longpressing {
-    // 1. 背景位置移到 0% (显示左半边渐变色)
     background-position: 0% 0;
-    
-    // 2. 蓄力时文字变白，增强对比度
     color: #FFFFFF;
-    
-    // 3. 稍微放大一点点，模拟按压感
     transform: scale(0.98);
-    
-    // 4. 增加发光阴影
     box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
   }
-
-  /* --- 状态 4：已完成 (Completed) --- */
-  &.completed {
-    // 完成后变成简单的淡灰背景 + 灰色文字
+&.completed {
     background-image: none;
-    background-color: #ebf1f7;
-    color: #8992a0;
-    // 重置属性
+    background-color: #ebf2f9; // 这是标准已完成的灰色
+    color: #828b99;
     background-size: 100% 100%;
     background-position: 0 0;
     box-shadow: none;
     
-    // 触发庆祝动画
     &.is-celebrating {
+      /* 修改点 1：删除这里的 background-color，或者改为和上面一样的 #ebf2f9 */
+      /* background-color: #ccd8e7;  <-- 删除这行 */
       animation: celebration-jiggle-glow 0.8s ease-out forwards;
-      
-      // 庆祝时的底色
-      background-color: #ccd8e7; 
     }
   }
 }
+.processing-pulse {
+  background-position: 0% 0 !important; 
+  animation: pulse-glow 1.5s infinite ease-in-out;
+  background-color: #cfe0f8;
+}
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 20px rgba(14, 165, 233, 0.4); transform: scale(0.98); }
+  50% { box-shadow: 0 0 35px rgba(14, 165, 233, 0.7); transform: scale(0.99); }
+  100% { box-shadow: 0 0 20px rgba(14, 165, 233, 0.4); transform: scale(0.98); }
+}
+
 /* --- 动画：果冻抖动 + 金色光晕 --- */
 @keyframes celebration-jiggle-glow {
   0% {

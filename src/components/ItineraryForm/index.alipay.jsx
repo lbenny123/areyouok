@@ -1,267 +1,264 @@
-import { useState, useEffect } from 'react';
-import { View, Input, Textarea, Button, Text } from '@tarojs/components';
-import Taro from '@tarojs/taro';
-import './index.scss';
+import { useState, useEffect } from "react";
+import { View, Input, Textarea, Button, Text } from "@tarojs/components";
+import Taro from "@tarojs/taro";
+import CustomModal from "../../components/CustomModal";
+import "./index.scss";
 
-/**
- * ItineraryForm 组件 (行程报备 - 新建/修改浮层)
- *
- * @param {boolean} isOpen - (必须) 控制此浮层是否显示
- * @param {() => void} onClose - (必须) 当用户点击遮罩或取消时调用
- * @param {(data: object) => void} onSave - (必须) 当用户点击保存/创建时调用
- * @param {() => void} onDelete - (必须) 当用户确认删除时调用
- * @param {object | null} initialData - (可选) 传入后，组件进入“修改模式”
- */
+// 🛠️ 修复后的辅助函数：直接使用 Taro.uma
+const track = (eventId, params = {}) => {
+  if (Taro.uma && typeof Taro.uma.trackEvent === 'function') {
+    Taro.uma.trackEvent(eventId, params);
+  } else {
+    console.log('recode failed: ', { eventId, params });
+  }
+};
+
 export default function ItineraryForm({
   isOpen,
   onClose,
   onSave,
   onDelete,
   initialData,
+  isLoading, 
 }) {
-  // --- 1. 内部状态：管理表单数据 ---
-  const [name, setName] = useState('');
-  const [returnTime, setReturnTime] = useState(''); // 归来时间 (e.g., '2025/11/20 17:00')
-  const [remarks, setRemarks] = useState('');
+  const [name, setName] = useState("");
+  const [returnTime, setReturnTime] = useState("");
+  const [remarks, setRemarks] = useState("");
 
-  // 内部状态：管理表单错误
   const [nameError, setNameError] = useState(false);
   const [timeError, setTimeError] = useState(false);
   const [remarksError, setRemarksError] = useState(false);
   const [activeField, setActiveField] = useState(null);
-  
-  // --- 2. 模式判断 ---
+
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
   const isEditMode = initialData != null;
 
-  // --- 3. Effect：当浮层打开时，填充或重置表单 ---
   useEffect(() => {
-    // 只在 'isOpen' 变为 true 的那一刻执行
     if (isOpen) {
       if (isEditMode) {
-        // 修改模式：填充数据
-        setName(initialData.name || '');
-        setReturnTime(initialData.returnTime || '');
-        setRemarks(initialData.remarks || '');
+        setName(initialData.name || "");
+        setReturnTime(initialData.returnTime || "");
+        setRemarks(initialData.remarks || "");
       } else {
-        // 新建模式：重置所有数据
-        setName('');
-        setReturnTime('');
-        setRemarks('');
+        setName("");
+        setReturnTime("");
+        setRemarks("");
       }
-      // 总是重置错误状态
       setNameError(false);
       setTimeError(false);
       setRemarksError(false);
     }
-  }, [isOpen, initialData, isEditMode]); // 依赖isOpen和initialData
+  }, [isOpen, initialData, isEditMode]);
 
-  // --- 4. 校验与保存 ---
+  // 🟢 优化: 监控“放弃/关闭”行为
+  const handleOverlayClick = () => {
+    track("trip_form_close", { 
+        action: "cancel", 
+        mode: isEditMode ? "edit" : "create",
+        has_input: name.length > 0 
+    });
+    onClose();
+  };
+
   const handleSave = () => {
+    if (isLoading) return;
 
-    // 📊 [新增埋点] 记录用户点击了保存按钮（不管成不成功）
-    if (Taro.uma) Taro.uma.trackEvent('trip_save_click', { mode: isEditMode ? 'edit' : 'create' });
-    // 重置所有错误状态
+    // 🟢 优化: 保存点击时，增加更多上下文
+    track("trip_save_click", {
+      mode: isEditMode ? "edit" : "create",
+      has_remarks: remarks.trim().length > 0,
+      has_return_time: !!returnTime
+    });
+
+    // 重置错误
     setNameError(false);
     setTimeError(false);
     setRemarksError(false);
-
     let isValid = true;
-    let errorField = '';
-    // 校验：行程名称 (必填, 1-20字符)
-    if (name.trim() === '' || name.length > 20) {
-      errorField = 'name';
+    let errorField = "";
+
+    if (name.trim() === "" || name.length > 20) {
+      errorField = "name";
       setNameError(true);
       isValid = false;
     }
-
-    // 校验：归来时间 (必填)
-    if (returnTime === '') {
-      if (!errorField) errorField = 'return_time';
+    if (returnTime === "") {
+      if (!errorField) errorField = "return_time";
       setTimeError(true);
       isValid = false;
-
     }
-
-    // 校验：其他备注 (100字符内)
     if (remarks.length > 100) {
-      if (!errorField) errorField = 'remarks';
+      if (!errorField) errorField = "remarks";
       setRemarksError(true);
       isValid = false;
     }
-    if (!isValid) {
-      // 📊 [新增埋点] 记录用户校验失败的字段
-     if (Taro.uma) {
-        Taro.uma.trackEvent('trip_input_validate_fail', { field: errorField });
-      }
 
-      Taro.showToast({ title: '请检查输入内容', icon: 'none' });
-      return; // 停止执行
+    if (!isValid) {
+      // 🟢 埋点: 校验失败
+      track("trip_input_validate_fail", { field: errorField });
+      Taro.showToast({ title: "请检查输入内容", icon: "none" });
+      return;
     }
 
-    // 组装数据并回调给父组件
     const formData = {
       name: name.trim(),
       returnTime: returnTime,
       remarks: remarks.trim(),
     };
-    onSave(formData); // onSave 会在父组件中处理后续逻辑 (如关闭浮层)
+    onSave(formData);
   };
 
-  // --- 5. 归来时间选择器 (API调用) ---
   const handleTimeSelect = () => {
-    // 调用 Taro (支付宝) 的原生日期时间选择器 API
-
     Taro.datePicker({
-      format: 'yyyy-MM-dd HH:mm', // 确保格式化到分钟
-      startDate: new Date().toISOString(), // 只能从现在开始选
+      format: "yyyy-MM-dd HH:mm",
+      startDate: new Date().toISOString(),
       success: (res) => {
         if (res.date) {
-          // 支付宝返回 'YYYY-MM-DD HH:MM'，我们改成 'YYYY/MM/DD HH:MM'
-          setReturnTime(res.date.replace(/-/g, '/'));
-          setTimeError(false); // 一旦选择就清除错误
+            // 🟢 优化: 记录时间选择成功
+            track("trip_time_selected", { value: res.date });
+            
+            setReturnTime(res.date.replace(/-/g, "/"));
+            setTimeError(false);
         }
       },
     });
   };
 
-  // --- 6. 右上角图标点击事件 ---
+  // 🟢 优化: 记录“说明”图标点击
+  const handleInfoClick = () => {
+      track("trip_info_icon_click");
+      setIsInfoModalOpen(true);
+  }
 
-  // 点击“提示”图标 (新建模式)
-  const handleInfoPopup = () => {
-
-     // 📊 [埋点] 记录用户点击了提示图标
-     if (Taro.uma) {
-            Taro.uma.trackEvent('trip_click_info');
-          }
-    Taro.showModal({
-      title: '提示',
-      content:
-        '当您的行程结束时，系统会发送短信提醒您打卡。如果您在行程结束后10分钟内未完成打卡，系统将自动启动紧急联系机制，按照您设置的顺序依次拨打紧急联系人电并播报话您的行程信息，若电话未接通则会发送短信通知，直至成功联系到紧急联系人或联系次数用尽。每次联系将扣除1次紧急联系次数，请记得及时打卡以避免不必要的紧急联系。  ', //
-      showCancel: false,
-      confirmText: '知道了',
-    });
-  };
-
-  // 点击“删除”图标 (修改模式)
+  // 🟢 优化: 记录“删除”意图
   const handleDeletePopup = () => {
-    // 弹出确认框
-    Taro.showModal({
-      title: '确认',
-      content: `是否删除行程【${
-        initialData && initialData.name ? initialData.name : '此行程'
-      }】`,
-      success: (res) => {
-        if (res.confirm) {
-          
-          // 📊 [埋点] 记录用户确认删除
-          if (Taro.uma) Taro.uma.trackEvent('trip_delete_confirm');
-          // 点击了“确认”
-          onDelete(); // 调用父组件的删除方法
-        }
-        // else: 点击“取消”，关闭弹窗
-      },
-    });
+    if (isLoading) return;
+    track("trip_delete_click_icon", { trip_id: initialData?.id || 'unknown' });
+    setIsDeleteModalOpen(true);
   };
 
-  // --- 7. 阻止事件冒泡 ---
-  const stopPropagation = (e) => {
-    e.stopPropagation();
+  // 🟢 优化: 记录“确认删除”行为
+  const handleConfirmDelete = () => {
+    if (isLoading) return;
+    
+    track("trip_delete_confirm", { trip_id: initialData?.id || 'unknown' });
+    
+    setIsDeleteModalOpen(false);
+    onDelete();
   };
 
   return (
+    <View className={`form-overlay ${isOpen ? "open" : ""}`} onClick={handleOverlayClick}>
+      <View className="form-content" onClick={(e) => e.stopPropagation()}>
+        <View className="form-label-header">
+          <Text className="form-label">行程名称</Text>
+          {isEditMode ? (
+            <View className="delete-icon-wrapper" onClick={handleDeletePopup}>
+              <View className="iconfont icon-delete" />
+            </View>
+          ) : (
+            <View
+              className="info-icon-wrapper"
+              onClick={handleInfoClick} 
+            >
+              <View className="iconfont icon-info" />
+            </View>
+          )}
+        </View>
 
-    <View 
-      className={`form-overlay ${isOpen ? 'open' : ''}`}
-      onClick={onClose}
-    >
-      {/* 2. 内容区：阻止冒泡 */}
-      <View className='form-content' onClick={stopPropagation}>
-        
-        {/* --- 3. 表单项：行程名称 --- */}
-           <View className='form-label-header'>
-            <Text className='form-label'>行程名称</Text>
-
-{
-  isEditMode ? (
-    // 修改模式：显示删除图标
-    <View className='delete-icon-wrapper' onClick={handleDeletePopup}>
-
-      <View className='iconfont icon-delete' /> 
-    </View>
-  ) : (
-
-    <View className='info-icon-wrapper' onClick={handleInfoPopup}>
-
-      <View className='iconfont icon-info' />
-    </View>
-  )
-}
-          </View>
-          
-        <View className={`form-group ${nameError ? 'error' : ''}`}>
-          
-          {/* 标签 + 右上角图标 (Info or Delete) */}
-          <Input 
-            className={`form-input ${activeField === 'name' ? 'focused' : ''}`}
-            placeholder='珠穆朗玛峰登顶' //
+        <View className={`form-group ${nameError ? "error" : ""}`}>
+          <Input
+            className={`form-input ${activeField === "name" ? "focused" : ""}`}
+            placeholder="珠穆朗玛峰登顶"
+            placeholderClass="input-placeholder"
             value={name}
             onInput={(e) => setName(e.detail.value)}
-            maxlength={20} //
-            onFocus={() => setActiveField('name')}
+            maxlength={20}
+            onFocus={() => setActiveField("name")}
             onBlur={() => setActiveField(null)}
+            enableNative={false}
           />
-          {nameError && <Text className='error-text'>请输入1-20个字符</Text>}
-        </View> 
+          {nameError && <Text className="error-text">请输入1-20个字符</Text>}
+        </View>
 
-        {/* --- 4. 表单项：归来时间 --- */}
-     
-        <View className={`form-group ${timeError ? 'error' : ''}`}>
-          <Text className='form-label'>归来时间</Text>
-          {/* 使用 View 模拟输入框，点击时唤起 API */}
+        <View className={`form-group ${timeError ? "error" : ""}`}>
+          <Text className="form-label">归来时间</Text>
           <View
-            className={`picker-item-single ${returnTime ? '' : 'placeholder'} ${activeField === 'time' ? 'focused' : ''}`}
-            onFocus={() => setActiveField('time')}
-            onBlur={() => setActiveField(null)}
+            className={`picker-item-single ${returnTime ? "" : "placeholder"} ${
+              activeField === "time" ? "focused" : ""
+            }`}
+            onFocus={() => setActiveField("time")}
             onClick={handleTimeSelect}
-
           >
-            {returnTime || '2025/11/20 17:00'}
+            {returnTime || "2025/11/20 17:00"}
           </View>
           {timeError && (
-            <Text className='error-text'>请选择完整的归来时间</Text>
+            <Text className="error-text">请选择完整的归来时间</Text>
           )}
         </View>
 
-        {/* --- 5. 表单项：其他备注 --- */}
-
-        <View className={`form-group ${remarksError ? 'error' : ''}`}>
-          <Text className='form-label'>其他备注 (可选)</Text>
+        <View className={`form-group ${remarksError ? "error" : ""}`}>
+          <Text className="form-label">其他备注 (可选)</Text>
           <Textarea
-            className={`form-textarea ${activeField === 'remarks' ? 'focused' : ''}`}
-            placeholder='地点：珠穆朗玛峰&#10;社会救援力量：珠峰急救队电话 1145141919810' //
+            className={`form-textarea ${
+              activeField === "remarks" ? "focused" : ""
+            }`}
+            placeholder={`地点：珠穆朗玛峰      
+              社会救援力量：珠峰急救电话
+              1145141919810`}
+            placeholderClass="input-placeholder"
             value={remarks}
             onInput={(e) => setRemarks(e.detail.value)}
-            maxlength={100} //
+            maxlength={100}
             autoHeight
-            onFocus={() => setActiveField('remarks')}
+            onFocus={() => setActiveField("remarks")}
             onBlur={() => setActiveField(null)}
+            enableNative={false}
+            adjustPosition={true}
           />
           {remarksError && (
-            <Text className='error-text'>备注请勿超过100个字符</Text>
+            <Text className="error-text">备注请勿超过100个字符</Text>
           )}
         </View>
 
-        {/* --- 6. 提交按钮 --- */}
-
-        <Button className='save-button' type='primary' onClick={handleSave}>
-          {isEditMode ? '修改出行报备' : '创建新的出行报备'} 
-         
+        <Button
+          className="save-button"
+          type="primary"
+          onClick={handleSave}
+          loading={isLoading}
+        >
+          {isEditMode ? "修改出行报备" : "创建新的出行报备"}
         </Button>
-        </View>
+      </View>
 
+      <CustomModal
+        isOpen={isInfoModalOpen}
+        onClose={() => setIsInfoModalOpen(false)}
+        title="提示"
+        content="当您的行程结束时，系统会发送短信提醒您打卡。如果您在行程结束时间后10分钟内未完成打卡，系统将自动启动紧急联系机制，按照您设置的紧急联系人短信通知您的行程信息，除非联系次数用尽。每次联系将扣除1次紧急联系次数，请记得及时打卡以避免不必要的紧急联系。行程备注请勿过长，以免消耗过多短信字符数。"
+        confirmText="知道了"
+        confirmType="primary"
+        confirmMode="click"
+        onConfirm={() => setIsInfoModalOpen(false)}
+      />
 
-      
-  
+      <CustomModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+            // 🟢 优化: 记录取消删除
+            track("trip_delete_cancel");
+            setIsDeleteModalOpen(false);
+        }}
+        title="确认删除"
+        content={`是否删除行程\n【${initialData?.name || "此行程"}】`}
+        confirmText="删除"
+        cancelText="取消"
+        confirmType="danger"
+        confirmMode="click"
+        onConfirm={handleConfirmDelete}
+      />
     </View>
   );
-} // 这是你函数 export default function ... 的结束 }
+}

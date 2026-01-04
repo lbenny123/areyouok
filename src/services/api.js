@@ -210,3 +210,9 @@ export const getUserStatus = () => {
   return request('/v1/users/me/status','GET'
   )
 }
+
+
+// [保留] 获取排队总人数 (GET) - 如果你其他地方还要用的话可以留着
+export const getWaitlistStatus = ( ) => {
+  return request("/v1/auth/waitlist/status", 'GET');
+};

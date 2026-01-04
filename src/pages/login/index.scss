@@ -1,17 +1,18 @@
-@use "../../styles/variables" as v;
+@use  "../../styles/variables" as v;
 
 /* 页面主容器 */
 .login-container {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  /* 重点1：改为 space-between，让 content 和 footer 分布在两头 */
+  justify-content: space-between; 
   align-items: center;
-  height: 100vh;
+  height: 100vh; /* 必须是 100vh 确保撑满全屏 */
   width: 100%;
-  padding: 32px;
+  padding: 32rpx; /* Taro 中建议写 rpx，小写 px 会被转换 */
   box-sizing: border-box;
   background-color: v.$color-bg-page;
-  gap: 30vh; /* 上下内容区域间距 */
+  /* 删掉了 gap: 30vh，交给 space-between 处理 */
 }
 
 /* 上半部分：Logo与标题 */
@@ -19,37 +20,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0;
+  /* 重点2：顶部间距改用固定值或较小的 vh，防止小屏偏移过大 */
+  margin-top: 10vh; 
 }
 
 /* Logo 图片 */
 .hero-logo {
-  width: 300px;
-  height: 300px;
-  margin-top: 7vh;
-  /* 轮廓投影，增加立体感 */
-  filter: drop-shadow(0 15px 25px rgba(0, 131, 176, 0.25));
+  width: 300rpx;
+  height: 300rpx;
+  filter: drop-shadow(0 15rpx 25rpx rgba(0, 131, 176, 0.25));
 }
 
-/* 主标题 "安否" */
 .logo-text {
-  margin-top: 10px;
-  font-size: 80px;
-  color: #00425A; /* 深青黛色 */
+  margin-top: 20rpx;
+  font-size: 80rpx;
+  color: #00425A;
   font-weight: 500;
-  letter-spacing: 12px;
-  margin-right: -12px; /* 修正字间距导致的右侧留白 */
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 12rpx;
+  margin-right: -12rpx;
 }
 
-/* 副标题/Slogan */
 .slogan-text {
-  font-size: 28px;
-  color: #5f7975; /* 灰绿色，弱化视觉权重 */
-  font-weight: 400;
-  letter-spacing: 2px;
-  margin-top: 40px;
+  font-size: 28rpx;
+  color: #5f7975;
+  margin-top: 40rpx;
 }
 
 /* 下半部分：协议与按钮 */
@@ -58,35 +52,36 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px; /* 协议与按钮间距 */
+  gap: 40rpx;
+  
+  /* 重点3：处理安全区！*/
+  /* 在全面屏（Pro Max）上会自动加上黑条高度，在 SE 上则是 0 */
+  padding-bottom: calc(env(safe-area-inset-bottom) + 60rpx); 
 }
 
-/* 协议文本 */
 .agreement-text {
-  font-size: 26px;
+  font-size: 26rpx;
   color: #999;
   line-height: 1.5;
   text-align: center;
-  margin-bottom: 0;
+  .agreement-link {
+    color: v.$color-brand-primary;
+  } 
+  margin-bottom: 20px;
 }
 
-/* 协议链接高亮 */
-.agreement-link {
-  color: v.$color-brand-primary;
-  display: inline;
-}
 
-/* 登录按钮 */
 .login-button {
   width: 100%;
-  height: 100px;
-  line-height: 100px;
-  font-size: 36px;
-  border-radius: 50px; /* 胶囊形状 */
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 36rpx;
+  border-radius: 50rpx;
   background: v.$gradient-brand;
-  box-shadow: 0 8px 20px rgba(0, 131, 176, 0.3);
+  box-shadow: 0 8rpx 20rpx rgba(0, 131, 176, 0.3);
   border: none;
   color: #fff;
+  /* 删除了写死的 margin-bottom，靠 footer-wrapper 的 padding 撑开 */
 
   &::after { border: none; }
 }

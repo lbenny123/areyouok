@@ -33,7 +33,7 @@
   top: 0;            /* 2. 告诉它吸附在屏幕最顶端 */
   z-index: 999;      /* 3. 确保它的层级比下面的卡片列表高，不会被遮挡 */
   width: 100vw;
-  height: 100px;
+  height: 90px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -50,25 +50,25 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
    
   // 4. 文字颜色：使用你的品牌主题色，对比清晰
-  color: #1E293B;
+  color: #253649;
 
   // 图标样式
   .iconfont.icon-damuzhi {
-    font-size: 56px;
-    margin-right: 19vw;
+    font-size: 50px;
+    margin-right: 20vw;
     margin-left: 50px;
     // 图标也用主题色，保持统一
-    color: #1E293B; 
+    color: #253649; 
   }
 
   // 文字样式
   // 注意：你的 JS 写的是 className='text'，但 CSS 之前写的是 .success-text
   // 这里我修正为匹配你的 JS 类名，同时保留你的字体设置
   .text {
-    font-size: 36px;    // 稍微调整大小以适应手机屏，太大容易换行
+    font-size: 33px;    // 稍微调整大小以适应手机屏，太大容易换行
     font-weight: 500;
     margin-left: 0px;  // 微调间距
-    letter-spacing: 1px; // 增加字间距，显得更精致
+    letter-spacing: 2px; // 增加字间距，显得更精致
   }
 }
 
@@ -94,74 +94,65 @@
 /* --- 空状态引导页 (Logo版) --- */
 /* --- 空状态引导页 (Logo 悬浮版) --- */
 .empty-state-container {
-  flex: 1;
+  /* 1. 确保它是占满 Banner 以下、TabBar 以上的所有空间 */
+  flex: 1; 
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding-bottom: 150px; // 留出底部导航空间
-  width: 100%;
   
-  // 1. Logo 的“光晕底座”
+  /* 重点：不要用 justify-content: center，否则在小屏上内容会上下溢出 */
+  justify-content: center; 
+  
+  width: 100%;
+  box-sizing: border-box;
+
+  /* 2. 这里的底部内边距就是箭头的“底线” */
+  /* 假设 TabBar 高度是 150px，这里加一点缓冲，确保箭头在 TabBar 稍微上方一点 */
+  padding-bottom: calc(env(safe-area-inset-bottom) + 160px); 
+
   .empty-icon-wrapper {
-    width: 520px;
-    height: 520px;
-    
-    // (关键修改) 
-    // 不使用实心背景，改用“径向渐变”。
-    // 效果：中心有点淡淡的青色，向外扩散变透明，像一团光。
-    // background: radial-gradient(circle, rgba(45, 212, 191, 0.15) 0%, rgba(255, 255, 255, 0.011) 80%);
-    
-    border-radius: 50%; 
+    /* 适配建议：小屏手机 Logo 必须缩小，否则箭头没地方待 */
+    width: clamp(300px, 35vh, 480px); 
+    height: clamp(300px, 35vh, 480px);
+    margin-top: 12vh; /* 顶部留一点呼吸感 */
+    flex-shrink: 1; 
     display: flex;
     align-items: center;
     justify-content: center;
-    // margin-bottom: 32px;
-    
-    // // (关键修改)
-    // // 增加一层大范围的模糊投影，增强“悬浮”的效果
-    // // 颜色是青色(#2DD4BF) 和 蓝色(#0EA5E9) 的混合
-    // box-shadow: 0 0 40px rgba(14, 165, 233, 0.15); 
-    
-    // 2. Logo 图片本身
+
     .empty-logo {
-      width: 450px;  // 根据你Logo的实际形状调整大小
-      height: 450px; 
-      // 保持原图色彩，不做任何滤镜处理，确保清晰
-      display: block;
+      width: 100%;
+      height: 100%;
     }
   }
 
-  // 3. 标题文字
   .empty-title {
     font-size: 36px;
     font-weight: 600;
-    color: #334155; // 深灰
-    margin-bottom: 20px;
-    letter-spacing: 1px;
+    color: #334155;
+    margin-top: 20px;
+    flex-shrink: 0;
   }
 
-  // 4. 描述文字
   .empty-desc {
     font-size: 28px;
-    color: #94A3B8; // 浅灰
+    color: #94A3B8;
     text-align: center;
     line-height: 1.6;
-    
-    .highlight {
-      color: v.$color-brand-primary; // 天蓝色高亮
-      font-weight: 500;
-      margin: 0 4px;
-    }
+    flex-shrink: 0;
   }
   
-  // 5. 动态箭头 (保持之前的跳动动画)
+  /* --- 3. 动态箭头：这是你要的动态位置 --- */
   .guide-arrow-wrapper {
-    margin-top: 170px;
+    /* 核心魔法：自动吃掉上方多余的空间 */
+    /* 这样在大手机上，多余空间多，它就靠下；小手机空间少，它就靠上 */
+    margin-top: auto; 
+   margin-bottom: 50px;
     display: flex;
     flex-direction: column;
     align-items: center;
     opacity: 0.8;
+    flex-shrink: 0; /* 绝对不能被压缩 */
     
     animation: bounce 2s infinite ease-in-out;
     
@@ -173,11 +164,10 @@
     
     text {
       font-size: 24px;
-      color:v.$color-brand-primary;
+      color: v.$color-brand-primary;
     }
   }
 }
-
 // 动画定义 (如果刚才还没加的话，记得加上)
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }

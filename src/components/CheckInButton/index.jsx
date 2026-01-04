@@ -1,21 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { View, Text } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import './index.scss' // 确保引用了下面的 CSS
+import './index.scss' 
 
-// 倒计时格式化函数 (保持不变)
 const formatRemainingTime = (ms) => {
   if (ms <= 0) return '0分钟'
   const totalSeconds = Math.floor(ms / 1000)
   const days = Math.floor(totalSeconds / (3600 * 24))
   const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
-  if (days > 0) {
-    const parts = []
-    parts.push(`${days}天`)
-    if (hours > 0) parts.push(`${hours}小时`)
-    return parts.join('')
-  }
+  if (days > 0) return `${days}天...` 
   if (hours > 0) {
     const parts = []
     parts.push(`${hours}小时`)
@@ -27,110 +21,98 @@ const formatRemainingTime = (ms) => {
   return '0分钟'
 }
 
-export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
+export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn, loading }) {
   
   const [remainingMs, setRemainingMs] = useState(0)
-  
-  // 状态 1: 用户手指是否按在屏幕上
+  // 1. 手指是否按下
   const [isLongPressing, setIsLongPressing] = useState(false)
-  // 状态 2: 🆕 是否正在请求接口 (防止蓄力条回退的关键)
-  const [isProcessing, setIsProcessing] = useState(false)
-  // 状态 3: 是否触发了庆祝动画
+  // 2. 本地是否已蓄满 (填补 API 响应前的缝隙，实现无缝过渡)
+  const [isCharged, setIsCharged] = useState(false)
+  // 3. 是否庆祝过 (防止重复播放动画)
   const [celebrated, setCelebrated] = useState(false)
 
   const timerRef = useRef(null)
   const longPressTriggered = useRef(false)
 
-  // 1. 倒计时 Effect (保持不变)
+  // 监听成功状态，重置所有锁
+  useEffect(() => {
+    if (hasCheckedIn) {
+      setIsCharged(false) 
+      setIsLongPressing(false)
+    }
+  }, [hasCheckedIn])
+
+  // 倒计时逻辑
   useEffect(() => {
     if (!returnTime) return;
     const targetTime = new Date(returnTime.replace(/-/g, '/')).getTime()
-    
     const updateRemaining = () => {
-      const diff = targetTime - Date.now()
-      setRemainingMs(diff)
+      setRemainingMs(targetTime - Date.now())
     }
-    
     updateRemaining() 
     const timer = setInterval(updateRemaining, 1000) 
-    
-    return () => {
-      clearInterval(timer)
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
+    return () => clearInterval(timer)
   }, [returnTime])
-
-  // 2. 监听完成状态，重置 processing
-  useEffect(() => {
-    if (hasCheckedIn) {
-      setIsProcessing(false) // API 成功返回，解除锁定，转为 completed 状态
-    }
-  }, [hasCheckedIn])
 
   const isCompleted = hasCheckedIn 
   const isPending = remainingMs > 0 && !isCompleted 
   const isOverdue = remainingMs <= 0 && !isCompleted 
 
-  const clearPressTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-  }
-
-  // --- 触摸事件逻辑 ---
-
   const handleTouchStart = () => {
-    if (isCompleted || isProcessing) return // 如果已完成或正在处理，忽略点击
+    // 🔒 锁：已完成、正在请求、或者本地已蓄满等待中，都不许点
+    if (isCompleted || loading || isCharged) return 
     
     longPressTriggered.current = false
-    setIsLongPressing(true) // 开始动画
-    clearPressTimer()
+    setIsLongPressing(true) 
+    
+    if (timerRef.current) clearTimeout(timerRef.current)
     
     timerRef.current = setTimeout(() => {
-      // ⏱️ 800ms 到了！
       longPressTriggered.current = true 
       
-      // 🛠️ 关键修复：
-      // 设置 processing 为 true，这样即使下面 setIsLongPressing(false) 了，
-      // 只要 processing 是 true，CSS 依然会保持蓄力条满格。
-      setIsProcessing(true) 
-      setIsLongPressing(false)
-      
+      // ⚡️ 蓄力完成！
+      setIsCharged(true)      // 1. 本地立即锁死状态
+      setIsLongPressing(false)// 2. 交给 isCharged 接管样式
+
       Taro.vibrateShort()
-      onCheckIn() // 调用父组件 API
-      setCelebrated(true) // 准备播放庆祝动画
+      onCheckIn() // 3. 发起请求
+      setCelebrated(true) 
       
     }, 800)
   }
   
   const handleTouchEnd = () => {
-    if (isCompleted) return
-    clearPressTimer()
-    setIsLongPressing(false) // 手指松开，取消按压状态
+    if (isCompleted || isCharged) return // 如果已蓄满，松手无效，等待 API 结果
     
-    // 如果没有触发长按 (且不是在处理中)，提示用户
-    if (longPressTriggered.current === false && !isProcessing) {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    
+    setIsLongPressing(false)
+    
+    if (longPressTriggered.current === false && !loading && !isCharged) {
       if (isPending || isOverdue) {
         Taro.showToast({ title: '请长按进行打卡', icon: 'none' })
       }
     }
   }
 
+  // ⚡️ 关键优化：手指滑动不中断逻辑
   const handleTouchMove = () => {
-    if (isCompleted || isProcessing) return
-    clearPressTimer()
-    setIsLongPressing(false)
+    // 空函数：允许用户按住后随意滑动手指，只要不松开就不中断
   }
   
-  // --- 动态计算 UI ---
-
+  // --- UI 计算 ---
   let buttonText = '加载中...'
   let buttonClass = 'checkin-button'
   
   if (isCompleted) {
     buttonText = '已完成'
     buttonClass += ' completed'
+  } else if (loading || isCharged) { 
+    // 只要 API 在请求 OR 本地蓄满，都显示打卡中
+    buttonText = '正在打卡...'
   } else if (isOverdue) {
     buttonText = '归来打卡 (已超时)'
     buttonClass += ' overdue'
@@ -139,14 +121,16 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
     buttonClass += ' pending'
   }
 
-  // 🛠️ 关键逻辑：
-  // 只要 (正在按) 或者 (正在请求API)，都加上 longpressing 类
-  // 这保证了 API 请求期间，蓄力条保持 100% 不回退
-  if (isLongPressing || isProcessing) {
+  // 样式状态锁：只要满足任一条件，保持蓄满样式
+  if (isLongPressing || loading || isCharged) {
     buttonClass += ' longpressing'
   }
+  
+  // 呼吸动画：等待网络时显示
+  if (isCharged || loading) {
+    buttonClass += ' processing-pulse' 
+  }
 
-  // 播放庆祝动画
   if (hasCheckedIn && celebrated) {
     buttonClass += ' is-celebrating'
   }
@@ -158,7 +142,7 @@ export default function CheckInButton({ returnTime, hasCheckedIn, onCheckIn }) {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
       onTouchMove={handleTouchMove}
-      hoverClass='none' // 我们自己管理样式，禁用默认 hover
+      hoverClass='none' 
     >
       <Text>{buttonText}</Text>
     </View>

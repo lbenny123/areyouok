@@ -6,7 +6,7 @@ import Taro, { useDidShow, useDidHide } from "@tarojs/taro";
 import "./index.scss";
 import ShakeInput from "../../components/ShakeInput";
 import SliderCaptcha from "../../components/SliderCaptcha"; // 自定义滑块组件
-import logoImg from '../../assets/logo2.png'
+import logoImg from '../../assets/images/logo2.png'
 import { sendCaptcha, verifyLogin, alipayLogin } from "../../services/api";
 import { ALIYUN_SCENE_ID } from "../../config/index";
 
@@ -310,9 +310,11 @@ export default function IndexPage() {
         phone: trimmedPhone,
         verify_code: trimmedCode,
         auth_code: authCode 
+
       });
+      console.log("登录成功，返回数据:", res);
       
-      const { access_token, user } = extractBusinessData(res);
+      const { access_token, refresh_token, user } = extractBusinessData(res);
 
       if (access_token) {
         // 📊 [埋点] 登录成功
@@ -320,6 +322,10 @@ export default function IndexPage() {
         
         // 存储 Token 并跳转
         Taro.setStorageSync('accessToken', access_token);
+        Taro.setStorageSync('refresh_token', refresh_token);
+
+
+
         navigateBasedOnStatus(user?.status);
       }
 
@@ -388,16 +394,18 @@ export default function IndexPage() {
       });
 
       Taro.hideLoading();
-      const { access_token, user } = extractBusinessData(res);
+      const { access_token, refresh_token, user } = extractBusinessData(res);
 
       if (access_token) {
         Taro.setStorageSync('accessToken', access_token);
-
+        Taro.setStorageSync('refresh_token', refresh_token);
+       console.log("支付宝登录成功，用户信息:", user);
         // 📊 [埋点] 支付宝登录成功
         if (Taro.uma) Taro.uma.trackEvent('login_result', { method: 'alipay', status: 'success' });
 
         const successTip = user?.nickname ? `欢迎，${user.nickname}` : "登录成功";
         Taro.showToast({ title: successTip, icon: 'success' });
+
         navigateBasedOnStatus(user?.status);
       } else {
         throw new Error("未获取到身份凭证");
@@ -429,44 +437,52 @@ export default function IndexPage() {
     }
   };
 
-  const handleAlipayAuthorize = () => {
-    // 📊 [埋点] 点击支付宝授权按钮
-    if (Taro.uma) Taro.uma.trackEvent('alipay_auth_start');
+  // A. 用户点击“同意”后的回调
+  const onGetAuthorizeSuccess = (e) => {
+    console.log('用户已同意授权，开始获取手机号...');
     
-    Taro.showLoading({ title: '授权中...' });
+    // 📊 [埋点] 用户点击了同意
+    if (Taro.uma) Taro.uma.trackEvent('alipay_auth_agree');
 
-    // 步骤 A: 获取手机号加密数据
+    Taro.showLoading({ title: '获取中...' });
+
+    // B. 用户同意后，主动调用 JS API 获取加密数据
     my.getPhoneNumber({
-      success: (phoneRes) => {
-        console.log("1. 拿到手机号加密数据", phoneRes);
+      success: async (res) => {
+        console.log("1. 拿到手机号加密数据:", res);
         
-        // 步骤 B: [新增] 获取 AuthCode (静默授权)
-        // 必须有这一步，后端才能知道“是谁”在请求
-        getAlipayAuthCode().then((authCode) => {
-          console.log("2. 拿到支付宝 AuthCode", authCode);
-          if (!authCode) {
-            Taro.hideLoading();
-            Taro.showToast({ title: '授权失败，请重试', icon: 'none' });
-            // 📊 [埋点] 支付宝授权失败
-            if (Taro.uma) Taro.uma.trackEvent('alipay_auth_fail', { reason: 'no_auth_code' });
-            return;
-          }
-          // 步骤 C: 交换手机号并登录
-          exchangePhoneNumber(phoneRes.response, authCode);
-        });
+        // C. 获取加密数据成功后，立即获取 AuthCode
+        // 确保 AuthCode 是最新的，且仅在成功拿到手机号后才去获取，避免浪费
+        try {
+          const authCode = await getAlipayAuthCode();
+          console.log("2. 拿到 AuthCode:", authCode);
+          
+          if (!authCode) throw new Error("获取授权码失败");
+
+          // D. 两者都有了，发送给后端
+          await exchangePhoneNumber(res.response, authCode);
+          
+        } catch (err) {
+          Taro.hideLoading();
+          console.error("后续流程异常", err);
+          Taro.showToast({ title: '登录流程异常', icon: 'none' });
+        }
       },
       fail: (res) => {
         Taro.hideLoading();
-        // 📊 [埋点] 支付宝授权失败/取消
-        if (Taro.uma) Taro.uma.trackEvent('alipay_auth_fail', { reason: res.errorMessage || 'user_cancel' });
-        Taro.showToast({ title: '用户取消授权', icon: 'none' });
-      },
+        console.log('获取手机号加密数据失败:', res);
+        // 这种情况极少发生，因为用户已经授权了，除非系统错误
+        Taro.showToast({ title: '获取手机号失败', icon: 'none' });
+      }
     });
-
   };
 
-  const onAuthError = () => {
+  // E. 用户点击“拒绝”的回调
+  const onAuthError = (e) => {
+    console.log('用户拒绝或授权失败', e);
     Taro.hideLoading();
+    // 📊 [埋点]
+    if (Taro.uma) Taro.uma.trackEvent('alipay_auth_fail', { reason: 'user_deny' });
     Taro.showToast({ title: '您取消了授权', icon: 'none' });
   };
 
@@ -556,10 +572,11 @@ return (
 
         <Button
           className='submit-button auth-btn'
-          onClick={handleAlipayAuthorize}
-          onError={onAuthError}
           open-type="getAuthorize" 
           scope="phoneNumber"
+          onGetAuthorize={onGetAuthorizeSuccess}
+          onError={onAuthError}
+          onClick={() => { if(Taro.uma) Taro.uma.trackEvent('alipay_auth_start'); }}
         >
           点击授权支付宝关联手机号
         </Button>

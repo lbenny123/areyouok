@@ -19,7 +19,7 @@
    =================================== */
 .user-card-island {
   width: 100%;
-  height: 280px; // 高度适中，精致
+  height: 260px; // 高度适中，精致
   border-radius: 36px;
   position: relative;
   overflow: hidden;
@@ -121,7 +121,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 32px 40px; 
+  padding: 30px 40px; 
   
   &:active {
     background-color: #FAFAFA; 
@@ -151,7 +151,7 @@
 
   
   .info-text {
-    font-size: 30px;
+    font-size: 35px;
     color: #8490a1; 
     margin-right: 12px;
   }
@@ -177,4 +177,222 @@
 
 .option-switch {
   transform: scale(0.9);
+}
+
+//平安打卡开关自定义样式
+/* 自定义胶囊开关 */
+.custom-switch {
+  /* 1. 定义开关的大小 (你可以根据需要调整) */
+  width: 100px;   /* 宽度 */
+  height: 60px;   /* 高度 */
+  
+  /* 2. 核心：强制胶囊形状 (高度的一半) */
+  border-radius: 30px; 
+  
+  /* 3. 背景色 (关闭状态：浅灰色) */
+  background-color: #E2E8F0; 
+  
+  /* 4. 布局与过渡 */
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1); // 加上贝塞尔曲线更顺滑
+  
+  /* 5. 开启状态 */
+  &.active {
+    /* 开启时的背景色 (你的品牌青色) */
+    background-color: #1b97a4; 
+    
+    /* 开启时，滑块向右移动 */
+    .switch-knob {
+      /* 移动距离 = 开关宽度 - 滑块宽度 - 左右边距(4px*2) */
+      /* 102 - 54 - 8 = 40px */
+      transform: translateX(40px); 
+    }
+  }
+  
+  /* 6. 内部的小圆球 (滑块) */
+  .switch-knob {
+    width: 50px;   /* 滑块大小 (比高度小一点) */
+    height: 50px;
+    background: #FFFFFF;
+    border-radius: 50%; // 绝对的正圆
+    
+    /* 定位：居中靠左 */
+    position: absolute;
+    top: 5px;      /* (62 - 54) / 2 = 4px */
+    left: 5px;
+    
+    /* 加一点阴影，更有立体感 */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  }
+}
+/* index.scss */
+
+/* index.scss */
+
+// 关于我们弹窗的内容容器
+/* index.scss */
+/* index.scss */
+
+.about-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center; // 让 align-container 在弹窗里水平居中
+  width: 100%;
+  padding: 10rpx 0 30rpx 0;
+
+  // ✨✨ 新增：对齐容器 ✨✨
+  // 它的宽度由内容撑开，但在屏幕里是居中的
+  .align-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; // ✨ 核心：内部元素全部左对齐
+    width: fit-content;      // 宽度适应内容
+    max-width: 90%;          // 防止太宽超出屏幕
+  }
+
+  // --- 第一部分：组织信息 ---
+  .org-section {
+    display: flex;
+    flex-direction: column;
+    gap: 25px; // 行间距
+    margin-bottom: 24px;
+
+    .org-item {
+      display: flex;
+      align-items: center; // 垂直居中
+      
+      gap: 15px; // 图标和文字的间距
+      .hack-content{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        width:95px;
+        height:95px;
+        border-radius: 8px;
+        background-color:black;
+
+        margin-left:20px;
+        margin-right: 30px;
+    
+      }
+
+      .org-logo {
+
+      &.shensuan {
+
+        width: 110px;
+        height: 110px;
+        margin-left:15px;
+        margin-right: 15px;
+      }
+      &.hack {
+        width: 80px;
+        height: 80px;
+        
+
+      }
+      &.xiaolab {
+        width: 140px;
+        height: 35px;
+      }
+  // 这里没有设置 background-color，所以透明PNG会完美显示
+}
+
+.text-column {
+    display: flex;
+    flex-direction: column; // 竖着排
+    justify-content: center; // 垂直居中
+    align-items: flex-start; // ✨ 关键：内部文字左对齐
+
+    // 第一行：标题
+    .org-text-title {
+      font-size: 30px;
+      color: #2d3748;
+      font-weight: 600; // 加粗一点
+      line-height: 1.4; // 调整行高
+    }
+
+    // 第二行：描述
+    .org-text-desc {
+      font-size: 24px; // 稍微小一点
+      color: #718096; // 稍微灰一点，形成层次感
+      line-height: 1.4;
+    }
+  }
+
+  // 兼容旧的单行文字样式 (用于下面两个还是单行的 item)
+  > .org-text {
+    font-size: 30px;
+    color: #2d3748;
+    font-weight: 500;
+  }
+}
+  }
+
+  // --- 分割线 ---
+  .divider {
+    width: 100%; // 因为是在 align-container 里，所以这里设为 100% 刚好填满文字宽度
+    height: 1px;
+    background-color: #edf2f7; // 颜色再淡一点，更高级
+    margin-bottom: 24px;
+  }
+
+  // --- 第二部分：开发人员 ---
+  .team-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; // 每一行的间距
+    width: 100%;
+
+    .team-row {
+      display: flex;
+      align-items: baseline; // 文字基线对齐
+      font-size: 30px; // 统一字体大小
+
+
+      // 职位 (左边，灰色)
+      .role-label {
+        color: #718096; // 灰色
+        margin-right: 16px; // 职位和名字中间的距离
+        // 可选：如果希望职位严格对齐，可以给个固定宽度，例如 width: 120rpx;
+        // 不给固定宽度则是自然左对齐，通常也很好看
+      }
+
+      // 名字 (右边，黑色加粗)
+      .member-name {
+        color: #2d3748;
+        font-weight: bold;
+      }
+    }
+  }
+  .icp-info {
+    // 增加与上方名单的距离，划分区域
+    margin-top: 40rpx; 
+    align-self: center;
+    // 字体设置
+    font-size: 25px; // 比正文(28rpx)和名单(24rpx)都小，作为页脚
+    color: #b4bfca;   // 非常浅的灰色，不抢视觉重心
+    
+
+    
+    // 可选：增加一点点击区域，方便手指点击
+    padding: 10rpx;
+  }
+  .team-row {
+    display: flex;
+    align-items: baseline; // 文字基线对齐
+    font-size: 30px; // 统一字体大小
+
+  }
+    // 职位 (左边，灰色)
+  .role-label {
+    color: #718096; // 灰色
+    // 可选：如果希望职位严格对齐，可以给个固定宽度，例如 width: 120rpx;
+  }
+  .member-name {
+    color: #2d3748;
+
+
+  }
 }
