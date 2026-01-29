@@ -14,6 +14,9 @@ const track = (eventId, params = {}) => {
   };
 };
 
+const isAlipay = process.env.TARO_ENV === 'alipay';
+const isWeapp = process.env.TARO_ENV === 'weapp';
+
 export default function LoginPage() {
   // 🔄 修改点：改名为 isAuthLoading，避免混淆
   // 默认 true，这样一进来只显示 Logo，不显示按钮
@@ -57,19 +60,25 @@ export default function LoginPage() {
     Taro.navigateTo({ url: '/pages/agreement/index?source=login' })
   }
 
-  const getAlipayAuthCode = () => {
-    return new Promise((resolve, reject) => {
-      if (Taro.getEnv() === Taro.ENV_TYPE.ALIPAY) {
-        my.getAuthCode({
-          scopes: ['auth_base'],
-          success: (res) => resolve(res.authCode),
-          fail: (err) => reject(err)
-        })
-      } else {
-        reject(new Error('非支付宝环境'))
-      }
-    })
-  }
+ // ✅ 修改后的通用授权函数
+const getPlatformAuthCode = () => {
+  return new Promise((resolve, reject) => {
+    if (isAlipay) {
+      my.getAuthCode({
+        scopes: ['auth_base'],
+        success: (res) => resolve(res.authCode),
+        fail: (err) => reject(err)
+      })
+    } else if (isWeapp) {
+      Taro.login({
+        success: (res) => res.code ? resolve(res.code) : reject(new Error('微信登录失败')),
+        fail: (err) => reject(err)
+      })
+    } else {
+      reject(new Error('unsupported platform'));
+    }
+  })
+}
 
   /**
    * 统一登录逻辑
@@ -89,11 +98,16 @@ export default function LoginPage() {
     let failStep = 'init';
 
     try {
-      const code = await getAlipayAuthCode();
+      const code = await getPlatformAuthCode();
       if (!code) throw new Error('未获取到授权码');
 
       failStep = 'api_request';
-      const res = await checkWaitlistStatus({ auth_code: code });
+
+      //**********自己改了发给后端的参数，之后还要与后端确定这个内容！！！！！！！！！
+      const res = await checkWaitlistStatus({ 
+       auth_code: code,
+       platform: process.env.TARO_ENV
+      });
       const responseData = res.data || res;
 
       if (res.statusCode === 429) throw new Error('请求太频繁，请稍后重试');
@@ -101,11 +115,9 @@ export default function LoginPage() {
       if (responseData && responseData.status) {
      const userId = responseData.id || responseData.openid;
 
-       if (Taro.uma && userId) {
-    // 参数1: 你的 OpenID
-    // 参数2: 来源标记，支付宝小程序建议填 'alipay'
-    Taro.uma.setUserid(userId, 'alipay');
-         }
+     if (Taro.uma && userId) {
+       Taro.uma.setUserid(userId, process.env.TARO_ENV);
+     }
         // 🟢 修复埋点调用
         track('auth_result', { 
           status: 'success',

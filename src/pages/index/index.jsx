@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { View, Button, Text, ScrollView } from '@tarojs/components';
+import { View, Button, Text, ScrollView, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
-// ⚠️ 请确保这里的路径指向你真实的 request.js 文件
-import { request } from '../../utils/request.js'; 
 
-export default function RefreshTokenTest() {
+// 🧪 本地测试服务器地址（Tailscale IP）
+const TEST_BASE_URL = 'http://100.72.218.19:8080';
+
+export default function UpdateJourneyTest() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
+  
+  // PATCH 更新行程测试的状态
+  const [journeyId, setJourneyId] = useState('2008391031333424848');
+  const [title, setTitle] = useState('行不');
+  const [returnTime, setReturnTime] = useState('2026-02-06T11:25:00+08:00');
+  const [note, setNote] = useState('行码');
 
   // 辅助日志函数
   const appendLog = (msg, type = 'info') => {
@@ -17,98 +24,276 @@ export default function RefreshTokenTest() {
     if (type === 'success') { icon = '✅'; color = 'green'; }
     if (type === 'error') { icon = '❌'; color = 'red'; }
     if (type === 'warn') { icon = '⚠️'; color = 'orange'; }
-    if (type === 'action') { icon = '😈'; color = 'blue'; }
+    if (type === 'action') { icon = '🚀'; color = 'blue'; }
+    if (type === 'request') { icon = '📤'; color = '#666'; }
 
     const newLog = { id: Date.now(), text: `[${time}] ${icon} ${msg}`, color };
     setLogs(prev => [...prev, newLog]);
   };
 
-  const handleTest = async () => {
+  // ==================== PATCH 更新行程测试 ====================
+  const handleUpdateJourneyTest = async () => {
     if (loading) return;
     setLoading(true);
     setLogs([]); // 清空旧日志
 
     try {
-      appendLog('开始 Refresh Token 自动化测试...', 'info');
+      appendLog('开始发送 PATCH 更新行程请求...', 'action');
+      appendLog(`目标服务器: ${TEST_BASE_URL}`, 'info');
+      appendLog(`Journey ID: ${journeyId}`, 'info');
 
-      // 1. 检查环境
-      const originalRefreshToken = Taro.getStorageSync('refresh_token');
-      if (!originalRefreshToken) {
-        throw new Error('本地无 refresh_token，请先去登录页正常登录一次');
-      }
-      appendLog(`检测到 Refresh Token: ${originalRefreshToken.substring(0, 10)}...`, 'success');
+      // 构造 payload（按照 UpdateJourneyRequest 结构体）
+      const payload = {
+        title: title,                          // *string (required)
+        expected_return_time: returnTime,      // *time.Time (required) - RFC3339 格式
+        note: note                             // *string (optional)
+      };
 
-      // 2. 搞破坏：篡改 Access Token
-      const FAKE_TOKEN = 'TEST_INVALID_TOKEN_' + Date.now();
-      Taro.setStorageSync('access_token', FAKE_TOKEN);
-      appendLog(`已将 Access Token 篡改为无效值: ${FAKE_TOKEN}`, 'action');
-      appendLog('准备发起请求，预期流程：401 -> 刷新 -> 200', 'info');
+      appendLog('📝 构造的 Payload 数据:', 'request');
+      appendLog(JSON.stringify(payload, null, 2), 'request');
 
-      // 3. 发起真实请求 (必须是受保护的接口，例如获取用户信息)
-      // ⚠️ 如果你的后端获取用户信息路径不同，请修改这里，比如 /v1/users/profile
-      const res = await request('/v1/users/me', 'GET');
+      // 打印请求信息
+      appendLog(`发送方法: PATCH`, 'request');
+      appendLog(`请求路径: /v1/journeys/${journeyId}`, 'request');
+      appendLog(`请求体: ${JSON.stringify(payload)}`, 'request');
 
-      // 4. 验证结果
-      // 如果代码能走到这里，说明 request.js 内部已经处理了错误并重试成功了
-      appendLog('请求返回成功！(拦截器工作正常)', 'success');
+      // 获取 token
+      const token = Taro.getStorageSync('access_token');
+      const header = {
+        "Content-Type": "application/json; charset=utf-8",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+
+      appendLog(`使用 Token: ${token ? token.substring(0, 20) + '...' : '(无)'}`, 'info');
+      appendLog(`完整请求 URL: ${TEST_BASE_URL}/v1/journeys/${journeyId}`, 'action');
       
-      const newAccessToken = Taro.getStorageSync('access_token');
+      // 🔧 打印发送的请求内容
+      console.log('📤 [发送] 完整请求信息:');
+      console.log(`URL: ${TEST_BASE_URL}/v1/journeys/${journeyId}`);
+      console.log('Method: PATCH');
+      console.log('Headers:', header);
+      console.log('Payload:', payload);
       
-      if (newAccessToken && newAccessToken !== FAKE_TOKEN) {
-        appendLog(`测试通过！Token 已自动更新为: ${newAccessToken.substring(0, 10)}...`, 'success');
-        Taro.showToast({ title: '刷新机制正常', icon: 'success' });
-      } else {
-        appendLog('警告：请求虽然成功，但本地 Token 未变化（后端可能未开启 Token 轮转）', 'warn');
+      // 直接使用 Taro.request 发送到测试服务器
+      const res = await Taro.request({
+        url: `${TEST_BASE_URL}/v1/journeys/${journeyId}`,
+        method: 'PATCH',
+        data: payload,
+        timeout: 100000,
+        header,
+      });
+
+      appendLog(`HTTP 状态码: ${res.statusCode}`, 'info');
+      
+      // 🔧 打印接收到的响应内容
+      console.log('📩 [接收] 完整响应信息:');
+      console.log('Status Code:', res.statusCode);
+      console.log('Headers:', res.header);
+      console.log('Data:', res.data);
+
+      // 检查响应状态
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        appendLog(`❌ 请求失败 (HTTP ${res.statusCode})`, 'error');
+        appendLog(`错误信息: ${res.data?.error?.message || JSON.stringify(res.data)}`, 'error');
+        Taro.showToast({ title: `请求失败 (${res.statusCode})`, icon: 'none' });
+        return;
       }
 
-      console.log('测试接口返回的数据:', res);
+      // 验证结果
+      appendLog('✅ 请求返回成功！', 'success');
+      appendLog('📩 响应数据:', 'success');
+      appendLog(JSON.stringify(res.data, null, 2), 'success');
+
+      if (res?.data?.data) {
+        const updatedData = res.data.data;
+        appendLog(`更新后的标题: ${updatedData.title}`, 'success');
+        appendLog(`更新后的返回时间: ${updatedData.expected_return_time}`, 'success');
+        appendLog(`更新后的备注: ${updatedData.note}`, 'success');
+      }
+
+      Taro.showToast({ title: '请求成功', icon: 'success' });
 
     } catch (error) {
-      console.error('测试失败详情:', error);
+      console.error('请求失败详情:', error);
       
-      // 分析失败原因
-      let errorMsg = error.message || '未知错误';
-      if (errorMsg.includes('登录失效') || errorMsg.includes('会话已过期')) {
-         appendLog('❌ 刷新失败：Refresh Token 可能也过期了，或者 Refresh 接口被后端 401 拦截了。', 'error');
-         appendLog('💡 提示：请打开调试器 Network，查看 /token/refresh 接口是否报了 401', 'warn');
-      } else {
-         appendLog(`❌ 测试失败: ${errorMsg}`, 'error');
+      appendLog(`❌ 请求失败: ${error.message || error.errMsg || '未知错误'}`, 'error');
+      
+      if (error.statusCode) {
+        appendLog(`HTTP 状态码: ${error.statusCode}`, 'error');
       }
+      
+      if (error.data) {
+        appendLog(`错误详情: ${JSON.stringify(error.data)}`, 'error');
+      }
+
+      Taro.showToast({ title: '请求失败', icon: 'none' });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleClearLogs = () => {
+    setLogs([]);
+  };
+
   return (
-    <View style={{ padding: '20px', background: '#f5f5f5', marginTop: '20px', borderRadius: '8px' }}>
-      <View style={{ marginBottom: '10px', fontWeight: 'bold', fontSize: '16px' }}>
-        🛠️ 刷新 Token 诊断工具
+    <View style={{ padding: '20px', background: '#f5f5f5', minHeight: '100vh' }}>
+      <View style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '18px', color: '#333' }}>
+        🧪 PATCH 更新行程测试
+      </View>
+
+      {/* 输入框 */}
+      <View style={{ background: '#fff', padding: '15px', borderRadius: '8px', marginBottom: '15px' }}>
+        <View style={{ marginBottom: '15px' }}>
+          <Text style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#333', fontWeight: 'bold' }}>
+            Journey ID (required)
+          </Text>
+          <Input
+            value={journeyId}
+            onChange={(e) => setJourneyId(e.detail.value)}
+            placeholder="输入 Journey ID"
+            style={{ 
+              border: '1px solid #ddd', 
+              padding: '12px', 
+              borderRadius: '4px', 
+              width: '100%', 
+              boxSizing: 'border-box',
+              fontSize: '14px',
+              minHeight: '40px'
+            }}
+          />
+        </View>
+
+        <View style={{ marginBottom: '15px' }}>
+          <Text style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#333', fontWeight: 'bold' }}>
+            Title (required)
+          </Text>
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.detail.value)}
+            placeholder="输入标题"
+            style={{ 
+              border: '1px solid #ddd', 
+              padding: '12px', 
+              borderRadius: '4px', 
+              width: '100%', 
+              boxSizing: 'border-box',
+              fontSize: '14px',
+              minHeight: '40px'
+            }}
+          />
+        </View>
+
+        <View style={{ marginBottom: '15px' }}>
+          <Text style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#333', fontWeight: 'bold' }}>
+            Expected Return Time (required, RFC3339 format)
+          </Text>
+          <Input
+            value={returnTime}
+            onChange={(e) => setReturnTime(e.detail.value)}
+            placeholder="2026-02-06T11:25:00+08:00"
+            style={{ 
+              border: '1px solid #ddd', 
+              padding: '12px', 
+              borderRadius: '4px', 
+              width: '100%', 
+              boxSizing: 'border-box',
+              fontSize: '14px',
+              minHeight: '40px'
+            }}
+          />
+        </View>
+
+        <View>
+          <Text style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#333', fontWeight: 'bold' }}>
+            Note (optional)
+          </Text>
+          <Input
+            value={note}
+            onChange={(e) => setNote(e.detail.value)}
+            placeholder="输入备注"
+            style={{ 
+              border: '1px solid #ddd', 
+              padding: '12px', 
+              borderRadius: '4px', 
+              width: '100%', 
+              boxSizing: 'border-box',
+              fontSize: '14px',
+              minHeight: '40px'
+            }}
+          />
+        </View>
+      </View>
+
+      {/* 按钮 */}
+      <View style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
+        <Button 
+          type="primary" 
+          onClick={handleUpdateJourneyTest} 
+          disabled={loading}
+          style={{ flex: 1 }}
+        >
+          {loading ? '请求中...' : '发送 PATCH 请求'}
+        </Button>
+        <Button 
+          type="default" 
+          onClick={handleClearLogs}
+          style={{ flex: 1 }}
+        >
+          清除日志
+        </Button>
+      </View>
+
+      {/* 请求信息提示 */}
+      <View style={{ 
+        background: '#e3f2fd', 
+        padding: '10px', 
+        borderRadius: '4px', 
+        marginBottom: '15px',
+        fontSize: '12px',
+        color: '#1976d2',
+        border: '1px solid #bbdefb'
+      }}>
+        <Text>
+          📌 目标服务器: {TEST_BASE_URL}{'\n'}
+          📌 请求方法: PATCH{'\n'}
+          📌 请求路径: /v1/journeys/{'{journeyId}'}{'\n'}
+          📌 Content-Type: application/json
+        </Text>
+      </View>
+
+      {/* 日志输出 */}
+      <View style={{ marginBottom: '10px', fontWeight: 'bold', fontSize: '14px' }}>
+        📋 请求日志 (实时输出)
       </View>
       
-      <Button 
-        type="primary" 
-        onClick={handleTest} 
-        disabled={loading}
-        style={{ marginBottom: '10px' }}
-      >
-        {loading ? '测试中...' : '点击开始测试'}
-      </Button>
-
       <ScrollView 
         scrollY 
         style={{ 
-          height: '200px', 
+          height: '400px', 
           background: '#fff', 
           padding: '10px', 
           borderRadius: '4px',
-          border: '1px solid #ddd' 
+          border: '1px solid #ddd',
+          fontFamily: 'monospace',
+          fontSize: '12px'
         }}
       >
         {logs.length === 0 ? (
-          <Text style={{ color: '#999', fontSize: '12px' }}>点击按钮开始测试，日志将显示在这里...</Text>
+          <Text style={{ color: '#999' }}>
+            点击 "发送 PATCH 请求" 按钮，日志将显示在这里...
+          </Text>
         ) : (
           logs.map(log => (
-            <View key={log.id} style={{ marginBottom: '5px', fontSize: '12px', color: log.color }}>
+            <View 
+              key={log.id} 
+              style={{ 
+                marginBottom: '8px', 
+                color: log.color,
+                lineHeight: '1.4',
+                wordBreak: 'break-all'
+              }}
+            >
               {log.text}
             </View>
           ))

@@ -67,7 +67,7 @@
 
   .delete-icon-wrapper, .info-icon-wrapper {
     padding: 5px;
-    cursor: pointer;
+    // cursor: pointer;
   }
 
   .iconfont {
@@ -75,8 +75,11 @@
   }
   
   .icon-delete { color: #1E293B; 
+    &:active {
+    color:#ff4d4f;
+    }
 ; // 沉稳青色
-; } // 红色
+; } 
   .icon-info { color: #1E293B; 
 ; // 沉稳青色
 ; }  
@@ -118,9 +121,8 @@
     color: #334155;  // 输入文字颜色
     
     transition: all 0.2s ease;
-    
-    // 占位符颜色 (需要配合 placeholderClass)
     &.input-placeholder { color: #CBD5E1; }
+
 
     &.focused {
       // 边框变绿 (Teal / Cyan 色系，配合你的按钮颜色)
@@ -134,7 +136,8 @@
   .picker-item-single {
     display: flex;
     align-items: center;
-    &.placeholder { color: #CBD5E1; }
+    &placeholder { color: #CBD5E1; }
+    
   }
 
   .form-textarea {
@@ -193,4 +196,19 @@
   20%, 80% { transform: translateX(2px); }
   30%, 50%, 70% { transform: translateX(-4px); }
   40%, 60% { transform: translateX(4px); }
+}
+.picker-item-single {
+  &.placeholder { color: #CBD5E1; }
+}
+
+/* 统一 placeholder 颜色（H5 等） */
+.form-input::placeholder,
+.form-textarea::placeholder,
+.picker-item-single::placeholder {
+  color: #CBD5E1;
+}
+
+/* 微信小程序 placeholderClass 默认是 input-placeholder */
+.input-placeholder {
+  color: #CBD5E1 !important;
 }

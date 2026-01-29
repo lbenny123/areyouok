@@ -11,12 +11,6 @@ export default defineAppConfig({
     'pages/agreement/index',
     'pages/queue/index'
   ],
-
-  permission: {
-    'scope.phoneNumber': {
-      desc: '用于快速登录/注册' // 这句话会显示在授权弹窗上
-    }
-  },
  tabBar: {
     // 3. 关键：告诉 Taro 你要用“自定义”的 Tab Bar
     custom: true, 

@@ -16,7 +16,7 @@ export default defineConfig(async (merge, { command, mode }) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: `dist/${process.env.TARO_ENV}`,
     plugins: [
       "@tarojs/plugin-generator"
     ],
@@ -26,7 +26,7 @@ export default defineConfig(async (merge, { command, mode }) => {
       patterns: [
         { 
           from: 'src/assets/', 
-          to: 'dist/assets/' 
+          to: `dist/${process.env.TARO_ENV}/assets/` 
         }
       ],
       options: {}
@@ -38,6 +38,9 @@ export default defineConfig(async (merge, { command, mode }) => {
     },
     mini: {
       debugReact: true,
+      optimizeMainPackage: {
+        enable: true
+      },
       postcss: {
         pxtransform: {
           enable: true,

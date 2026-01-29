@@ -10,6 +10,30 @@
   padding-top: 0; 
   background: v.$color-bg-page; 
   font-size: 30px;
+  &.weapp-layout {
+    /* 1. 顶部标题和输入框整体下移 */
+    .header-section {
+      margin-top: 10vh; // 从 7vh 增加到 15vh，明显下移
+      transition: margin-top 0.3s ease;
+    }
+
+
+    /* 2. 让按钮组占据剩余所有空间，并让内容居中 */
+    .button-group {
+      flex: 1; // 占据底部所有剩余空白
+      display: flex;
+      flex-direction: column;
+      justify-content: center; // 🔴 核心：让内部的按钮在“空白区域”的垂直中间
+      align-items: center;
+      
+      margin-top: 0; // 取消原来的 margin-top: auto
+      padding-bottom: env(safe-area-inset-bottom); // 仅保留安全区底补白
+      
+      .submit-button {
+        /* 如果需要，可以在这里微调微信端按钮的大小或阴影 */
+      }
+    }
+  }
 }
 // 头部区域容器
 .header-section {
@@ -202,6 +226,8 @@
   /* 5. 适配：底部安全距离，防止 SE 触底 */
   padding-bottom: calc(env(safe-area-inset-bottom) + 60px);
   padding-top: 30px; /* 确保上方有最起码的留白 */
+
+  
 }
 .submit-button {
   width: 83vw;

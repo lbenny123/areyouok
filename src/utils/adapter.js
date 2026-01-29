@@ -12,3 +12,9 @@ export const safeGetData = (res) => {
   }
   return []; // 确保总返回一个数组，避免后续代码崩溃
 };
+
+export const shouldShowEmailGuide = (smsBalance, contacts) => {
+  // 条件：短信余额为 0 且 所有联系人的邮箱都为空 [cite: 49, 57]
+  const hasNoEmail = contacts.every(c => !c.email || c.email.trim() === "");
+  return smsBalance <= 0 && hasNoEmail;
+};

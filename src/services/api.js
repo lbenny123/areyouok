@@ -131,7 +131,7 @@ export const createJourney = (data) => {
  * 文档地址: PATCH /v1/journeys/{journey_id}
  */
 export const updateJourney = (journeyId, data) => {
-  return request(`/v1/journeys/${journeyId}`, "PATCH", data);
+  return request(`/v1/journeys/${journeyId}`, "POST", data);
 };
 
 /**

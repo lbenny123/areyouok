@@ -97,7 +97,7 @@
   // 🔴 你的 margin: 55px 太大了！
   // 这会导致卡片被撑得非常长，或者左右被挤压。
   // 建议改小，或者只保留上下 margin
-  margin: 30px 10px; 
+  margin: 25px 10px; 
 }
 
 .form-label {
@@ -148,28 +148,29 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-// 眼睛按钮
-.eye-btn {
-  // 不建议绝对定位，建议 Flex 布局
-  // 如果坚持绝对定位，确保不挡住文字
-  position: absolute; 
-  right: 20px;        
-  top: 0;
-  bottom: 0;          
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;        
+// // 眼睛按钮
+// .eye-btn {
+//   // 不建议绝对定位，建议 Flex 布局
+//   // 如果坚持绝对定位，确保不挡住文字
+//   position: absolute; 
+//   right: 20px;        
+//   top: 0;
+//   bottom: 0;          
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   z-index: 10;        
 
-  .iconfont {
-    font-size: 40px;
-    // 眼睛图标用品牌色
-    color: v.$color-brand-primary; 
-    opacity: 0.8;
-  }
+//   .iconfont {
+//     font-size: 40px;
+//     // 眼睛图标用品牌色
+//     color: v.$color-brand-primary; 
+//     opacity: 0.8;
+//   }
   
-  &:active { opacity: 0.6; }
-}
+//   &:active { opacity: 0.6; }
+// }
+
 /* 在你的 scss 文件最后加上 */
 @keyframes shake-box {
   0%, 100% { transform: translateX(0); }
@@ -182,4 +183,14 @@
   border-color: #ff4d4f !important; /* 强制红框 */
   background-color: #fff2f0 !important; /* 强制淡红背景 */
   animation: shake-box 0.4s ease-in-out; /* 晃动 */
+}
+
+.hint-icon {
+  padding: 8px 10px; // 扩大可点击区域
+  font-size: 28px;
+  color:#34495e;
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -1,4 +1,3 @@
-
 import Taro from "@tarojs/taro";
 import { BASE_URL, USE_MOCK } from "../config/index";
 
@@ -213,7 +212,7 @@ let mockJourneys = [
 let mockCheckIns = {
   today: {
     date: new Date().toISOString().split('T')[0],
-    status: "pending", // 可选值: pending, done, timeout
+    status: "done", // 🟢 改为 "done"，表示已打卡
     deadline: "20:00:00",
     grace_until: "21:00:00"
   }
@@ -230,7 +229,7 @@ let MOCK_DB = {
   },
   status: "contact",
   quotas: {
-    sms_balance: 20,
+    sms_balance: 0, // 🟢 改为 0，模拟无短信额度
   },
   settings: {
     daily_check_in_enabled: true, 
@@ -241,10 +240,32 @@ let MOCK_DB = {
   }
 };
 let mockstatus = {
-status: "contact",
+status: "onboarding",
 phone_verified: true,
 has_contacts: false,
 
+};
+
+const MOCK_EMAIL_GUIDE = true;
+
+const withEmailGuideProfile = (profile) => {
+  if (!MOCK_EMAIL_GUIDE) return profile;
+  return {
+    ...profile,
+    quotas: {
+      ...(profile.quotas || {}),
+      sms_balance: 0
+    }
+  };
+};
+
+const withEmailGuideContacts = (list) => {
+  if (!MOCK_EMAIL_GUIDE) return list;
+  return (list || []).map(c => ({
+    ...c,
+    email: '',
+    email_verified: false
+  }));
 };
 
 export const request = async (url, method = "GET", data = {}) => {
@@ -266,7 +287,8 @@ export const request = async (url, method = "GET", data = {}) => {
         if (url.includes('/v1/contacts')) {
           // A1. 获取列表
           if (method === 'GET') {
-            resolve({ statusCode: 200, data: { data: mockContacts } }); return;
+            const data = withEmailGuideContacts(mockContacts);
+            resolve({ statusCode: 200, data: { data } }); return;
           }
           
           // A2. 新增联系人
@@ -346,9 +368,16 @@ export const request = async (url, method = "GET", data = {}) => {
           if (idMatch && method === 'PATCH') {
             const id = idMatch[1];
             const index = mockJourneys.findIndex(j => j.id === id);
+            console.log(`🧪 [Mock PATCH] 找到 journey 索引: ${index}, ID: ${id}`);
+            console.log(`🧪 [Mock PATCH] 修改前数据:`, mockJourneys[index]);
+            console.log(`🧪 [Mock PATCH] 发送的数据:`, data);
             if (index > -1) {
               mockJourneys[index] = { ...mockJourneys[index], ...data };
+              console.log(`🧪 [Mock PATCH] 修改后数据:`, mockJourneys[index]);
               resolve({ statusCode: 200, data: { data: mockJourneys[index] } }); return;
+            } else {
+              console.log(`🧪 [Mock PATCH] ❌ 没有找到 journey，ID: ${id}`);
+              resolve({ statusCode: 404, data: { error: { code: 'JOURNEY_NOT_FOUND' } } }); return;
             }
           }
           if (idMatch && method === 'DELETE') {
@@ -372,7 +401,8 @@ export const request = async (url, method = "GET", data = {}) => {
         
         // 1. 获取资料
         if (url.endsWith('/v1/users/me') && method === 'GET') {
-          resolve({ statusCode: 200, data: { data: MOCK_DB } }); return;
+          const data = withEmailGuideProfile(MOCK_DB);
+          resolve({ statusCode: 200, data: { data } }); return;
         }
 
         // 3. 修改设置 (PUT) - 🛠️ 优化：支持任意字段更新
@@ -416,39 +446,29 @@ export const request = async (url, method = "GET", data = {}) => {
         // ---------------------------------------------------------
         if (url.includes('/v1/users/waitlist')) {
           if (method === 'POST') {
-             console.log('🔐 [Mock] 收到登录请求, auth_code:', data.auth_code);
+            const { auth_code, platform } = data || {};
+            console.log('🔐 [Mock] 收到登录请求, platform:', platform, 'auth_code:', auth_code);
+            if (!auth_code) {
+              reject({ statusCode: 400, data: { error: "Missing auth_code" } });
+              return;
+            }
+            const currentStatus = mockstatus.status;
+            const mockOpenId =
+              platform === 'weapp'
+                ? 'wxmock_' + Date.now().toString().slice(-8)
+                : '2088' + Date.now().toString().slice(-12);
 
-             // 1. 模拟校验: 必须传 auth_code
-             if (!data.auth_code) {
-                reject({ statusCode: 400, data: { error: "Missing auth_code" } });
-                return;
-             }
-
-             // 2. 模拟后端逻辑：
-             // 真实情况：后端拿 auth_code -> 调支付宝接口 -> 拿到 OpenID -> 查数据库 -> 返回 status
-             // Mock情况：直接读取 mockstatus 变量 -> 模拟一个 OpenID -> 返回
-             
-             const currentStatus = mockstatus.status; 
-             
-             // 模拟一个支付宝 OpenID (通常是 2088 开头的 16 位或更多位数字)
-             const mockOpenId = "2088" + Date.now().toString().slice(-12);
-
-             console.log(`✅ [Mock] 登录成功`);
-             console.log(`   └─ 模拟获取 OpenID: ${mockOpenId}`);
-             console.log(`   └─ 当前用户状态: ${currentStatus}`);
-
-             resolve({ 
-               statusCode: 200, 
-               data: { 
-                 // 严格按照您的要求，只返回 status 和 openid
-                 status: currentStatus, 
-                 openid: mockOpenId,
-
-                 // 可选：保留这个字段方便前端做 UI 判断（例如显示“欢迎新用户”）
-                 is_new_user: currentStatus === "onboarding"
-               } 
-             }); 
-             return;
+            console.log(`✅ [Mock] 登录成功 -> openid/id: ${mockOpenId}, status: ${currentStatus}`);
+            resolve({
+              statusCode: 200,
+              data: {
+                status: currentStatus,
+                openid: mockOpenId,
+                id: mockOpenId, // 便于微信环境直接当成用户标识
+                is_new_user: currentStatus === "onboarding"
+              }
+            });
+            return;
           }
         }
 
