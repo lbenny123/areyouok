@@ -9,7 +9,8 @@ export default defineAppConfig({
     'pages/itinerary/index',
     'pages/profile/index',
     'pages/agreement/index',
-    'pages/queue/index'
+    'pages/queue/index',
+    'pages/handleskip/index'
   ],
  tabBar: {
     // 3. 关键：告诉 Taro 你要用“自定义”的 Tab Bar

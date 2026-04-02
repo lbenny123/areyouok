@@ -278,8 +278,9 @@ const getPlatformAuthCode = () => {
       const errorCode =
         responseData.code || (responseData.error && responseData.error.code);
       const errorMsg = responseData?.error?.message || "发送失败";
-
+      console.log(error)
       if (errorCode === ERROR_CODES.SLIDER_REQUIRED) {
+        
         if (forceToken) {
           Taro.showToast({ title: "验证失效，请重试", icon: "none" });
           setSliderVerificationToken(null);

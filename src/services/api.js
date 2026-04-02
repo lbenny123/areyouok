@@ -31,19 +31,19 @@ export const getUserProfile = () => {
  * @param {string} [data.captcha_verify_param] - (可选) 滑块验证通过后的 Token
  */
 export const sendCaptcha = (data) => {
-  // 构造请求体
-  const payload = {
-    phone: data.phone,
-    scene_id: data.scene_id,
-  };
+  // // 构造请求体
+  // const payload = {
+  //   phone: data.phone,
+  //   // scene_id: data.scene_id,
+  // };
 
-  // ⚡️ 关键修正：参数名映射
-  // 前端通用名叫 captcha_verify_param，但在发送验证码时，后端要的是 verify_token
-  if (data.captcha_verify_param) {
-    payload.verify_token = data.captcha_verify_param;
-  }
+  // // ⚡️ 关键修正：参数名映射
+  // // 前端通用名叫 captcha_verify_param，但在发送验证码时，后端要的是 verify_token
+  // if (data.captcha_verify_param) {
+  //   payload.verify_token = data.captcha_verify_param;
+  // }
 
-  return request("/v1/auth/phone/send-captcha", "POST", payload);
+  return request("/v1/auth/phone/send-captcha", "POST",data );
 };
 /**
  * 2. 验证码登录/注册
@@ -215,4 +215,10 @@ export const getUserStatus = () => {
 // [保留] 获取排队总人数 (GET) - 如果你其他地方还要用的话可以留着
 export const getWaitlistStatus = ( ) => {
   return request("/v1/auth/waitlist/status", 'GET');
+};
+
+
+// 微信小程序 code 换取登录态 (Token/用户信息)
+export const wechatLogin = (data) => {
+  return request("/v1/auth/miniapp/wechat/exchange", "POST", data);
 };

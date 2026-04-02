@@ -17,11 +17,13 @@ export default function ContactCard(props) {
     onPhoneChange,
     onDelete,
     showDelete,
-    emailValue,
-    isEmailError,
-    emailErrorMsg,
-    onEmailChange,
-    onEmailHintClick,
+    // EMAIL_FEATURE_DISABLED_START
+    // emailValue,
+    // isEmailError,
+    // emailErrorMsg,
+    // onEmailChange,
+    // onEmailHintClick,
+    // EMAIL_FEATURE_DISABLED_END
   } = props;
 
   const [activeField, setActiveField] = useState(null);
@@ -92,14 +94,14 @@ export default function ContactCard(props) {
           </View>
           {phoneErrorMsg && <Text className="error-msg">{phoneErrorMsg}</Text>}
         </View>
-        {/* --- 3. 邮箱输入框 (二期新增) --- */}
+        {/* EMAIL_FEATURE_DISABLED_START */}
+        {/*
         <View className="form-item">
           <View
             className="label-wrapper"
             style={{ display: "flex", alignItems: "center" }}
           >
             <Text className="form-label">紧急联系人邮箱(可选)</Text>
-            {/* 邮箱提示图标  */}
             <View
               className="iconfont icon-info hint-icon"
               onClick={onEmailHintClick}
@@ -125,6 +127,8 @@ export default function ContactCard(props) {
             <Text className="error-msg">{emailErrorMsg}</Text>
           )}
         </View>
+        */}
+        {/* EMAIL_FEATURE_DISABLED_END */}
       </View>
     </View>
   );

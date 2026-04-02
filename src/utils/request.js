@@ -212,7 +212,7 @@ let mockJourneys = [
 let mockCheckIns = {
   today: {
     date: new Date().toISOString().split('T')[0],
-    status: "done", // 🟢 改为 "done"，表示已打卡
+    status: "pending", // 🟢 改为 "done"，表示已打卡
     deadline: "20:00:00",
     grace_until: "21:00:00"
   }

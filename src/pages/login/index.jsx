@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { View, Text, Button, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { checkWaitlistStatus } from '../../services/api'
+import { wechatLogin,checkWaitlistStatus } from '../../services/api'
 import logoImg from '../../assets/images/logo2.png'
 import './index.scss'
+
 
 // 🛠️ 修复后的辅助函数：直接使用 Taro.uma，带 Console 兜底
 const track = (eventId, params = {}) => {
@@ -35,7 +36,8 @@ export default function LoginPage() {
 
   const checkAndAutoLogin = async () => {
     try {
-      const hasLoggedInBefore = Taro.getStorageSync('has_logged_in');
+      // const hasLoggedInBefore = Taro.getStorageSync('has_logged_in');
+      const hasLoggedInBefore = 0;
 
       if (hasLoggedInBefore) {
         console.log('检测到老用户标记，开始静默自动跳转...');
@@ -102,12 +104,19 @@ const getPlatformAuthCode = () => {
       if (!code) throw new Error('未获取到授权码');
 
       failStep = 'api_request';
-
-      //**********自己改了发给后端的参数，之后还要与后端确定这个内容！！！！！！！！！
-      const res = await checkWaitlistStatus({ 
-       auth_code: code,
-       platform: process.env.TARO_ENV
-      });
+      let res;
+      if (isWeapp) {
+        // 调用微信专属接口
+        res = await wechatLogin({ 
+          code: code // 注意：按照他目前的文档，这里传的 key 是 code
+        });
+      } else {
+        // 调用原来的支付宝接口
+        res = await checkWaitlistStatus({ 
+          auth_code: code,
+          // platform: 'alipay'
+        });
+      }
       const responseData = res.data || res;
 
       if (res.statusCode === 429) throw new Error('请求太频繁，请稍后重试');
@@ -169,6 +178,9 @@ const getPlatformAuthCode = () => {
         break;
       case 'contact':
         Taro.redirectTo({ url: '/pages/contacts/index' })
+        break;
+      case 'checkin_guide':
+        Taro.redirectTo({ url: '/pages/handleskip/index' })
         break;
       default:
         Taro.redirectTo({ url: '/pages/register-contact/index' })
